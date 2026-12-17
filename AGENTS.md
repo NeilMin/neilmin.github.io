@@ -84,7 +84,8 @@ static/                   # 直接拷贝的静态文件（CNAME、img/ 等）
 
 ## 导航与页面
 
-- **导航栏**: Blog | Projects | About | Search
+- **导航栏**: Blog | Projects | Reviews | About | Search
+- **书影（Reviews）**: 数据在 `data/reviews.yml`，添加和更新的步骤见 `.claude/skills/add-review/SKILL.md`
 - **Archive** 和 **Tags** 不在导航栏，但 Archive 页面保留（链接在 blog breadcrumb 行）
 - Tag 概览页（`/tags/`）已删除——四篇文章零交叉覆盖，但单个 tag 页面（`/tags/hugo/`）保留给 SEO
 - Blog: 卡片视图

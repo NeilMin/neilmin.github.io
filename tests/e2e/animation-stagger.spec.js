@@ -164,7 +164,7 @@ test.describe('Entrance animation stagger', () => {
     const input = page.locator('#searchInput');
     await expect(input).toBeAttached({ timeout: 3000 });
 
-    // Type character by character so onkeyup fires (fill() bypasses keyboard events)
+    // Type character by character, like a reader would
     const query = 'zzzznonexistentquery123456';
     await input.click();
     for (const ch of query) {
@@ -197,12 +197,8 @@ test.describe('Entrance animation stagger', () => {
     const noResults = page.locator('.search-no-results');
     await expect(noResults).toBeVisible();
 
-    // Clear the input by evaluating value and triggering keyup
-    await page.evaluate(() => {
-      const input = document.getElementById('searchInput');
-      input.value = '';
-      input.dispatchEvent(new KeyboardEvent('keyup', { bubbles: true }));
-    });
+    // Clear the input the way the browser does it: the text changes and "input" fires
+    await input.fill('');
     await page.waitForTimeout(400);
 
     // After clearing, results list should be empty

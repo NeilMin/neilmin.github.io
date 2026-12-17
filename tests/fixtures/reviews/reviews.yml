@@ -1,0 +1,158 @@
+# Test data for tests/e2e/reviews.spec.js. Everything here is made up; the covers are plain colours.
+
+- id: lighthouse
+  kind: film
+  title: The Lantern Keeper
+  title_zh: 守灯人
+  by: Ada Quill
+  by_zh: 艾达
+  year: 2020
+  douban: 1000001
+  douban_rating: 7.6
+  imdb: tt0000001
+  imdb_rating: 8.0
+  date: "2026-06-07"
+  score: 9
+  review_zh: |
+    这是测试用的第一段文字，写得足够长，好让信纸撑到好几行，也好检查换行、滚动和收起之后的位置。
+
+    这是测试用的第二段文字，写得足够长，好让信纸撑到好几行，也好检查换行、滚动和收起之后的位置。
+
+    这是测试用的第三段文字，写得足够长，好让信纸撑到好几行，也好检查换行、滚动和收起之后的位置。
+
+- id: harbour
+  kind: film
+  title: Harbour Noon
+  title_zh: 正午港口
+  by: Bruno Vale
+  by_zh: 布鲁诺
+  year: 2020
+  douban: 1000001
+  imdb: tt0000001
+  date: "2026-05-06"
+  score: 7
+  review_zh: |
+    这是测试用的第一段文字，写得足够长，好让信纸撑到好几行，也好检查换行、滚动和收起之后的位置。
+
+    这是测试用的第二段文字，写得足够长，好让信纸撑到好几行，也好检查换行、滚动和收起之后的位置。
+
+    这是测试用的第三段文字，写得足够长，好让信纸撑到好几行，也好检查换行、滚动和收起之后的位置。
+
+- id: orchard
+  kind: book
+  title: Orchard Letters
+  title_zh: 果园来信
+  by: Cora Finch
+  by_zh: 科拉
+  year: 2020
+  douban: 1000001
+  date: "2026-04-05"
+  score: 10
+  review_zh: |
+    这是测试用的第一段文字，写得足够长，好让信纸撑到好几行，也好检查换行、滚动和收起之后的位置。
+
+    这是测试用的第二段文字，写得足够长，好让信纸撑到好几行，也好检查换行、滚动和收起之后的位置。
+
+    这是测试用的第三段文字，写得足够长，好让信纸撑到好几行，也好检查换行、滚动和收起之后的位置。
+
+- id: granite
+  kind: film
+  title: A Very Long Granite Title for a Small Ticket Stub
+  title_zh: 花岗岩与一个特别特别长的中文片名
+  by: Dario Moss
+  by_zh: 达里奥
+  year: 2020
+  douban: 1000001
+  imdb: tt0000001
+  date: "2026-03-04"
+  score: 4.5
+  review_zh: |
+    这是测试用的第一段文字，写得足够长，好让信纸撑到好几行，也好检查换行、滚动和收起之后的位置。
+
+    这是测试用的第二段文字，写得足够长，好让信纸撑到好几行，也好检查换行、滚动和收起之后的位置。
+
+    这是测试用的第三段文字，写得足够长，好让信纸撑到好几行，也好检查换行、滚动和收起之后的位置。
+
+- id: velvet
+  kind: book
+  title: Velvet Arithmetic
+  title_zh: 天鹅绒算术
+  by: Elin Hart
+  by_zh: 埃琳
+  year: 2020
+  douban: 1000001
+  date: "2026-02-03"
+  score: 6
+  review_zh: |
+    这是测试用的第一段文字，写得足够长，好让信纸撑到好几行，也好检查换行、滚动和收起之后的位置。
+
+    这是测试用的第二段文字，写得足够长，好让信纸撑到好几行，也好检查换行、滚动和收起之后的位置。
+
+    这是测试用的第三段文字，写得足够长，好让信纸撑到好几行，也好检查换行、滚动和收起之后的位置。
+
+- id: compass
+  kind: film
+  title: Compass Street
+  title_zh: 罗盘街
+  by: Felix Marr
+  by_zh: 费利克斯
+  year: 2020
+  douban: 1000001
+  imdb: tt0000001
+  date: "2026-01-02"
+  score: 8
+  review_zh: |
+    这是测试用的第一段文字，写得足够长，好让信纸撑到好几行，也好检查换行、滚动和收起之后的位置。
+
+    这是测试用的第二段文字，写得足够长，好让信纸撑到好几行，也好检查换行、滚动和收起之后的位置。
+
+    这是测试用的第三段文字，写得足够长，好让信纸撑到好几行，也好检查换行、滚动和收起之后的位置。
+
+- id: winter
+  kind: book
+  title: Winter Almanac
+  title_zh: 冬日历书
+  by: Greta Lind
+  by_zh: 葛丽塔
+  year: 2020
+  douban: 1000001
+  date: "2025-12-01"
+  score: 5
+  review_zh: |
+    这是测试用的第一段文字，写得足够长，好让信纸撑到好几行，也好检查换行、滚动和收起之后的位置。
+
+    这是测试用的第二段文字，写得足够长，好让信纸撑到好几行，也好检查换行、滚动和收起之后的位置。
+
+    这是测试用的第三段文字，写得足够长，好让信纸撑到好几行，也好检查换行、滚动和收起之后的位置。
+
+- id: unpunched
+  kind: film
+  title: Unpunched
+  title_zh: 还没打孔
+  by: Hugo Penn
+  by_zh: 雨果
+  year: 2020
+  douban: 1000001
+  imdb: tt0000001
+  status: done
+
+- id: halfway
+  kind: book
+  title: Halfway
+  title_zh: 读到一半
+  by: Iris Cole
+  by_zh: 艾瑞斯
+  year: 2020
+  douban: 1000001
+  status: next
+
+- id: waiting
+  kind: film
+  title: Waiting
+  title_zh: 排队中
+  by: Jonas Reed
+  by_zh: 约纳斯
+  year: 2020
+  douban: 1000001
+  imdb: tt0000001
+  status: next

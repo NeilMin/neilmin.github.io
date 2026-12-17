@@ -1,0 +1,105 @@
+{{- define "main" }}
+
+{{- $lang := .Language.Lang }}
+{{- $isZh := eq $lang "zh" }}
+{{- /* Without a score and a text: finished ones wait on the wall, the rest are previews */}}
+{{- $upcoming := slice }}
+{{- $pending := slice }}
+{{- $kinds := slice }}
+{{- range hugo.Data.reviews }}
+  {{- if not (and .score .review_zh) }}
+    {{- if eq .status "done" }}
+      {{- $kinds = $kinds | append .kind }}
+      {{- $pending = $pending | append (dict "id" .id "kind" .kind "name" (cond $isZh (.title_zh | default .title) .title) "color" .color "number" (len $pending)) }}
+    {{- else }}
+      {{- $upcoming = $upcoming | append . }}
+    {{- end }}
+  {{- else if not .date }}
+    {{- errorf "data/reviews.yml: %q has a score and a review but no date" .id }}
+  {{- else if or (lt .score 1) (gt .score 10) (ne (mul (float .score) 2) (math.Floor (mul (float .score) 2))) }}
+    {{- errorf "data/reviews.yml: %q has score %v. Use 1 to 10, whole or .5 (like 7.5)" .id .score }}
+  {{- end }}
+{{- end }}
+
+<header class="page-header">
+  {{- partial "breadcrumbs.html" . }}
+  <h1>{{ .Title }}</h1>
+  {{- with .Description }}
+  <p class="reviews__intro">{{ . }}</p>
+  {{- end }}
+</header>
+
+<div class="reviews" data-reviews>
+
+  {{- $written := .RegularPages.ByDate.Reverse }}
+  {{- range $written }}{{ $kinds = $kinds | append .Params.kind }}{{ end }}
+  {{- /* Film/book filter, in the first of the two sections below */}}
+  {{- $filters := "" }}
+  {{- if gt (len (uniq $kinds)) 1 }}
+  {{- $filters = printf `<div class="reviews__filter" role="group" aria-label="%s" data-review-filters hidden><button type="button" class="projects-filter__link is-active" data-review-filter="all" aria-pressed="true">%s</button><button type="button" class="projects-filter__link" data-review-filter="film" aria-pressed="false">%s</button><button type="button" class="projects-filter__link" data-review-filter="book" aria-pressed="false">%s</button></div>` (i18n "reviewsFilter") (i18n "reviewsAll") (i18n "reviewsFilms") (i18n "reviewsBooks") }}
+  {{- end }}
+
+  {{- with $written }}
+  <section class="reviews-done" data-review-section aria-labelledby="reviews-done-title">
+    <div class="reviews__section-head">
+      <h2 class="reviews__section-title" id="reviews-done-title">{{ i18n "reviewsDoneTitle" }}</h2>
+      {{- $filters | safeHTML }}{{ $filters = "" }}
+    </div>
+    <div class="reviews-grid" data-review-grid>
+      {{- range $i, $page := . }}
+      {{- partial "review_ticket.html" (dict "page" $page "index" $i "open" false) }}
+      {{- end }}
+    </div>
+  </section>
+  {{- end }}
+
+  {{- /* Finished, not written up yet: smaller, below the reviews, nothing to open */}}
+  {{- with $pending }}
+  <section class="reviews-pending" data-review-section aria-labelledby="reviews-pending-title">
+    <div class="reviews__section-head">
+      <h2 class="reviews__section-title" id="reviews-pending-title">{{ i18n "reviewsPendingTitle" }}</h2>
+      <p class="reviews__section-note">{{ i18n "reviewsPendingNote" }}</p>
+      {{- $filters | safeHTML }}
+    </div>
+    <div class="reviews-grid reviews-grid--pending">
+      {{- range $i, $entry := . }}
+      {{- partial "review_ticket.html" (dict "entry" $entry "index" (add $i (len $written)) "open" false) }}
+      {{- end }}
+    </div>
+  </section>
+  {{- end }}
+
+  {{- /* Still to watch or read: a preview, after everything already watched */}}
+  {{- with $upcoming }}
+  <section class="reviews-next" aria-labelledby="reviews-next-title">
+    <div class="reviews__section-head">
+      <h2 class="reviews__section-title" id="reviews-next-title">{{ i18n "reviewsNextTitle" }}</h2>
+      <p class="reviews__section-note">{{ i18n "reviewsNextNote" }}</p>
+    </div>
+    <ul class="reviews-next__list">
+      {{- range . }}
+      {{- $film := eq .kind "film" }}
+      {{- $title := cond $isZh (.title_zh | default .title) .title }}
+      <li class="next-ticket">
+        <div class="next-ticket__cover">
+          {{- partial "review_cover.html" (dict "id" .id "lang" $lang "width" 88 "sizes" "68px" "loading" "lazy" "alt" (i18n (cond $film "reviewsPoster" "reviewsCover") $title)) -}}
+        </div>
+        <div class="next-ticket__body">
+          <span class="next-ticket__status">{{ i18n (cond $film "reviewsWantFilm" "reviewsWantBook") }}</span>
+          <h3 class="next-ticket__title">{{ $title }}</h3>
+          <p class="next-ticket__by">{{ cond $isZh (.by_zh | default .by) .by }}</p>
+          <span class="review-holes" aria-hidden="true">{{ range seq 10 }}<i></i>{{ end }}</span>
+        </div>
+      </li>
+      {{- end }}
+    </ul>
+  </section>
+  {{- end }}
+
+  {{- partial "review_credit.html" . }}
+</div>
+
+{{- $script := resources.Get "js/reviews-wall.js" | resources.Minify | fingerprint }}
+<script defer src="{{ $script.RelPermalink }}" integrity="{{ $script.Data.Integrity }}"></script>
+
+{{- end }}

@@ -1,0 +1,16 @@
+{{- /*
+  Preview image for shared links, 1200x630: the whole cover in front of a blurred
+  copy of itself, because link previews are wide and covers are tall.
+  Blurred small and then enlarged, which looks the same and builds much faster.
+  Params: id, lang. Returns an image resource, or "" if there is no cover yet.
+*/ -}}
+{{- $img := partial "review_cover_file.html" . -}}
+{{- $share := "" -}}
+{{- if $img -}}
+{{- $cover := $img.Fill "376x564 Center jpg q92" -}}
+{{- $backdrop := $img.Fill "300x158 Center jpg q90" -}}
+{{- $backdrop = $backdrop | images.Filter (images.GaussianBlur 7) (images.Brightness -22) -}}
+{{- $backdrop = $backdrop.Resize "1200x630 jpg q88" -}}
+{{- $share = $backdrop | images.Filter (images.Overlay $cover 412 33) -}}
+{{- end -}}
+{{- return $share -}}

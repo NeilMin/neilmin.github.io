@@ -95,6 +95,11 @@ theme = 'PaperMod'
     url = "/projects/"
     weight = 20
   [[languages.en.menu.main]]
+    identifier = "reviews"
+    name = "Reviews"
+    url = "/reviews/"
+    weight = 25
+  [[languages.en.menu.main]]
     identifier = "resume"
     name = "About"
     url = "/resume/"
@@ -151,6 +156,11 @@ theme = 'PaperMod'
     name = "项目"
     url = "/zh/projects/"
     weight = 20
+  [[languages.zh.menu.main]]
+    identifier = "reviews"
+    name = "书影"
+    url = "/zh/reviews/"
+    weight = 25
   [[languages.zh.menu.main]]
     identifier = "resume"
     name = "关于"

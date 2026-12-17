@@ -3,3 +3,81 @@
 
 - id: viewAllPosts
   translation: "查看全部文章归档"
+
+- id: reviewsAll
+  translation: "全部"
+
+- id: reviewsFilms
+  translation: "电影"
+
+- id: reviewsBooks
+  translation: "书"
+
+- id: reviewsFilter
+  translation: "筛选影评和书评"
+
+- id: reviewsNextTitle
+  translation: "想看想读的"
+
+- id: reviewsNextNote
+  translation: "排着队，看完就来补票。"
+
+- id: reviewsWantFilm
+  translation: "想看"
+
+- id: reviewsWantBook
+  translation: "想读"
+
+- id: reviewsCard
+  translation: "借书卡"
+
+- id: reviewsUnit
+  translation: "分"
+
+- id: reviewsHoles
+  translation: "打了 {{ .score }} 个孔，满分 10 个"
+
+- id: reviewsOpen
+  translation: "《{{ .title }}》，{{ .score }} 分，打开看评语"
+
+- id: reviewsCloseLabel
+  translation: "《{{ .title }}》，{{ .score }} 分，合上"
+
+- id: reviewsShutFilm
+  translation: "把票根合上"
+
+- id: reviewsShutBook
+  translation: "把卡片插回去"
+
+- id: reviewsPoster
+  translation: "《{{ . }}》海报"
+
+- id: reviewsCover
+  translation: "《{{ . }}》封面"
+
+- id: reviewsDoneTitle
+  translation: "看过读过的"
+
+- id: reviewsPendingTitle
+  translation: "看完还没写的"
+
+- id: reviewsPendingNote
+  translation: "票根先留着，评语慢慢写。"
+
+- id: reviewsCredit
+  translation: "海报和书封的版权归原作者所有。"
+
+- id: reviewsDouban
+  translation: "豆瓣"
+
+- id: reviewsRatedOn
+  translation: "{{ .site }} {{ .rating }}，在{{ .site }}查看《{{ .title }}》（新标签页打开）"
+
+- id: reviewsOn
+  translation: "在{{ .site }}查看《{{ .title }}》（新标签页打开）"
+
+- id: reviewsBack
+  translation: "看全部书影"
+
+- id: reviewsPending
+  translation: "待评"

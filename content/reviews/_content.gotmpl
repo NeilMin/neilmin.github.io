@@ -1,0 +1,63 @@
+{{- /*
+  One page per written review, in both languages, generated from data/reviews.yml:
+  /reviews/<id>/ and /zh/reviews/<id>/. That is what puts reviews into the site
+  search, the section's RSS feed and the sitemap, and gives each its own preview image.
+  Entries without a score and a text stay previews and get no page.
+
+  Nothing here may raise an error: Hugo's live preview crashes on the next change after
+  one. Mistakes in the data or a missing cover are reported while the pages render.
+*/ -}}
+{{- .EnableAllLanguages -}}
+{{- $lang := .Site.Language.Lang -}}
+{{- $isZh := eq $lang "zh" -}}
+{{- $written := slice -}}
+{{- range hugo.Data.reviews -}}
+  {{- if and .score .review_zh .date }}{{ $written = $written | append . }}{{ end -}}
+{{- end -}}
+{{- /* Numbered from the oldest, so adding a review never changes how the others look */ -}}
+{{- range $i, $r := sort $written "date" "asc" -}}
+  {{- $film := eq .kind "film" -}}
+  {{- $name := cond $isZh (.title_zh | default .title) .title -}}
+  {{- $text := cond $isZh .review_zh (.review | default .review_zh) -}}
+  {{- /* Markdown cannot be rendered this early in the build, so strip its marks by hand */ -}}
+  {{- $plain := $text | replaceRE `!?\[([^\]]*)\]\([^)]*\)` "$1" | replaceRE "[*_`#>]" "" | replaceRE `\s+` " " | strings.TrimSpace -}}
+  {{- $title := printf (cond $film "%s: film review" "%s: book review") $name -}}
+  {{- $score := printf "%v/10. " .score -}}
+  {{- if $isZh -}}
+    {{- $title = printf (cond $film "《%s》影评" "《%s》书评") $name -}}
+    {{- $score = printf "%v 分。" .score -}}
+  {{- end -}}
+  {{- /* Hugo skips pages dated in the future, even by a few hours of time difference */ -}}
+  {{- $day := time.AsTime .date -}}
+  {{- $published := $day -}}
+  {{- if $day.After now }}{{ $published = now }}{{ end -}}
+  {{- $.AddPage (dict
+    "path" .id
+    "title" $title
+    "linkTitle" $name
+    "description" (printf "%s%s" $score (truncate 90 $plain))
+    "dates" (dict "date" $day "publishDate" $published)
+    "content" (dict "mediaType" "text/markdown" "value" $text)
+    "params" (dict
+      "id" .id
+      "number" $i
+      "kind" .kind
+      "score" .score
+      "year" .year
+      "name" $name
+      "other" (cond $isZh .title .title_zh)
+      "by" (cond $isZh (.by_zh | default .by) .by)
+      "textlang" (cond (or $isZh (not .review)) "zh-CN" "en")
+      "color" .color
+      "douban" .douban
+      "douban_rating" .douban_rating
+      "imdb" .imdb
+      "imdb_rating" .imdb_rating)
+  ) -}}
+  {{- with (try (partial "review_share.html" (dict "id" .id "lang" $lang))).Value -}}
+    {{- $.AddResource (dict
+      "path" (printf "%s/cover.jpg" $r.id)
+      "content" (dict "mediaType" .MediaType.Type "value" .)
+    ) -}}
+  {{- end -}}
+{{- end -}}

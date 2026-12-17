@@ -33,22 +33,28 @@ macOS `grep` doesn't support `-P`; use `egrep` instead.
 hugo.toml                          # all site config: menus, bilingual, GA4, PaperMod params
 content/posts/                     # blog posts as leaf bundles: foo/index.md (EN), foo/index.zh.md (ZH), foo/cover.jpg (optional)
 content/projects/_index.md         # projects section index (content is empty; data comes from data/)
+content/reviews/_index.md          # reviews section index (title + intro only; data comes from data/)
+content/reviews/_content.gotmpl    # generates one page per written review from data/reviews.yml
 content/resume.md / resume.zh.md   # About page
 content/search.md / search.zh.md   # Search page (layout: search)
 content/archives.md / archives.zh.md
 data/projects.yml                  # single source of truth for all projects
+data/reviews.yml                   # single source of truth for film/book reviews and the "in progress" list
 data/tech_icons.yml                # slug → emoji map for tech stack tags
 assets/css/extended/custom.css     # ALL custom CSS — the only CSS file to touch
+assets/images/reviews/             # review covers, <id>.en.jpg + <id>.zh.jpg (or one shared <id>.jpg), processed to WebP by Hugo
 assets/js/                         # custom JS files (loaded via Hugo asset pipeline)
-i18n/en.yaml / zh.yaml             # custom i18n strings (currently: archiveTimelineView, viewAllPosts)
+i18n/en.yaml / zh.yaml             # custom i18n strings (archive links, everything on the reviews page)
 layouts/                           # Hugo template overrides (never touch themes/PaperMod/)
 layouts/_default/                  # baseof, list, single, archives, search, rss, index.json
 layouts/partials/                  # header, comments, extend_head, extend_footer
 layouts/projects/list.html         # custom projects section template
+layouts/reviews/                   # list.html = ticket wall, single.html = one review
 layouts/shortcodes/                # about_* shortcodes + site-card shortcode
 static/                            # copied as-is: favicon, images, CNAME
-scripts/                           # standalone Node test scripts (not Hugo scripts)
+scripts/                           # standalone helper scripts (not Hugo scripts); review.py adds films and books
 tests/e2e/                         # Playwright specs
+tests/fixtures/reviews/            # made-up reviews for reviews.spec.js; Playwright serves them itself on port 1414
 ```
 
 ## Architecture: How the Pages Work
@@ -62,11 +68,22 @@ Wraps `.post-entry` articles in `.posts-grid`. Every `post-entry` in the posts s
 ### Projects page (`layouts/projects/list.html`)
 Data-driven: reads `data/projects.yml` sorted by `weight`. Builds tag filter pills from all unique `tech_stack` values. Each card gets `project-card--awaiting`; `projects-showcase-filters.js` handles both entrance animation and tag filtering (via `?tag=slug` URL param). Tag icons come from `data/tech_icons.yml` keyed by urlized tag slug.
 
+### Reviews (`/reviews/`, `layouts/reviews/`)
+Single source: `data/reviews.yml`. Entries with both `score` and `review_zh` are written reviews; `status: done` without a review is an unpunched "待评 / Unrated" ticket that does not open, in its own smaller grid below the wall ("看完还没写的", 4 per row, 2 on phones); all others are listed under "To watch and read" (想看想读的) at the bottom.
+
+- **Pages:** `content/reviews/_content.gotmpl` (a Hugo content adapter) turns every written review into a page in both languages (`/reviews/<id>/`, `/zh/reviews/<id>/`). That is what puts reviews into search, `/reviews/index.xml`, the sitemap, and gives each its own share image (`partials/review_share.html`, 1200×630). Never raise an error inside the adapter: `hugo server` crashes on the next change. Data mistakes and missing covers are reported by the layouts instead. Reviews are not in `mainSections`, so they stay out of the homepage, the archive and the main RSS feed.
+- **Ticket:** `partials/review_ticket.html` draws one ticket for both the wall (`list.html`, closed) and the review's own page (`single.html`, always open). Film = ticket stub that tears along the perforation, book = library card that slides out of the cover. On the stub, Chinese titles run down in one column and size themselves to the room left (`.review__spine` is a size container; `--ticket` is registered with `@property` so it keeps meaning the wall's width inside it); only a title too long even at the smallest size takes a second column, split at its punctuation or evenly. English titles are set across the stub. Dates read across in both languages: `2026.10.22` in Chinese, `2026` over `OCT 22` in English.
+- **Wall:** `reviews-wall.js` keeps **one ticket open at a time** and animates every layout change (FLIP). Each ticket is a link to its page; a plain click opens it in place and puts that page's address in the address bar. The title on the opened paper links to the page itself. The open ticket is moved to the start of its row with CSS `order`, never by moving DOM nodes (that would drop keyboard focus).
+- **Width:** title and wall stay in the same 720px column as every other page. Ticket measurements all derive from `--ticket`.
+- **TMDB:** posters come from the TMDB API (`TMDB_TOKEN` in the git-ignored `.env`). Its terms require the notice and logo in `partials/review_credit.html`, at the bottom of the wall and of every review page: keep them.
+- **Ratings:** each IMDb / Douban link on an opened review carries that site's rating. IMDb's come from its non-commercial dataset (`python3 scripts/review.py ratings`); its terms require the "Information courtesy of IMDb" line, which `review_credit.html` shows wherever an IMDb rating is: keep it. Douban's are typed in by hand; never scrape Douban.
+- **Covers:** `partials/review_cover_file.html` looks for `<id>.<lang>.jpg`, then the shared `<id>.jpg`, then the other language. Stub colours come from that cover via `partials/review_colors.html`, which only picks colours that keep text at 4.5:1 or better.
+
 ### Post detail (`single.html`)
 TOC sidebar is shown only when `ShowToc = true` AND the post has ≥ 2 headings (`ge (len (findRE "<h[1-6].*?>" .Content)) 2`). `toc-scrollspy.js` is loaded only when TOC is rendered. Footer auto-injects a "Related Project" backlink by scanning `hugo.Data.projects` for any project whose `secondary_btn_url` matches the current page's permalink.
 
 ### Search (`layouts/_default/search.html`)
-Depends on `home = ["HTML", "RSS", "JSON"]` in `hugo.toml`. `fastsearch.js` fetches `../index.json` (Fuse.js), searches on keyup, and shows a `.search-no-results` item when nothing matches.
+Depends on `home = ["HTML", "RSS", "JSON"]` in `hugo.toml`. `fastsearch.js` fetches `../index.json` (Fuse.js), searches on every `input` event (not keyup, which Chinese input methods may not send), and shows a `.search-no-results` item when nothing matches.
 
 ### Language auto-redirect (`site-preferences.js`)
 Runs synchronously on every page load (loaded in `extend_head.html`). On the root path only, checks localStorage for `preferred-language`; if absent, picks from `navigator.languages`. Redirects to the preferred language's root if it differs from the current language. Language switcher clicks update localStorage via `data-language-switch` attribute.
@@ -87,6 +104,8 @@ Loads deferred on every EN and ZH page. Checks `localStorage['lang-nudge-seen']`
 | `layouts/partials/header.html` | Language switcher links to current page's translation (not the other language homepage) |
 | `layouts/partials/index_profile.html` | Homepage profile block override: inserts the motto line (`.profile-motto`) under the subtitle |
 | `layouts/partials/comments.html` | Giscus with `data-lang` set by `.Lang` |
+| `layouts/reviews/list.html` | Reviews, top to bottom: wall of written reviews, smaller grid of finished-but-unwritten tickets, "in progress" list (all from `hugo.Data.reviews`), TMDB credit |
+| `layouts/reviews/single.html` | One review on its own page, same ticket already open |
 | `layouts/projects/list.html` | Projects: reads `hugo.Data.projects`, tag filter pills, two-column cards |
 
 ## Custom JS Reference
@@ -97,6 +116,7 @@ Loads deferred on every EN and ZH page. Checks `localStorage['lang-nudge-seen']`
 | `blob-layout-geometry.js` | Home + search (deferred) | Pure math: computes blob positions from anchor rect |
 | `post-entries-animation.js` | Posts list (deferred) | `post-entry--awaiting` → `post-entry--revealed` with stagger |
 | `projects-showcase-filters.js` | Projects page (deferred) | Entrance stagger + tag filter via URL `?tag=` param |
+| `reviews-wall.js` | Reviews page (deferred) | Opens/closes tickets in place, address bar shows the open review's page, film/book filter |
 | `about-entrance-animation.js` | About page (inline via shortcode) | `.about-section--awaiting` → `--revealed` with stagger |
 | `toc-scrollspy.js` | Single post w/ TOC (deferred) | Adds `is-active` to the TOC link whose heading is nearest top |
 | `fastsearch.js` | Search page | Fuse.js search over `index.json`; keyboard nav (↑↓→ Esc) |
@@ -134,6 +154,26 @@ primary_btn_url:          # if not "://", treated as internal (ZH version gets /
 secondary_btn_text/_zh:   # secondary CTA label (also used for post backlink matching)
 secondary_btn_url:        # internal path; single.html matches this against current page permalink
 github_url:               # optional GitHub link
+```
+
+## Data Schema: `data/reviews.yml`
+
+```yaml
+id: string                # slug; also the page address (/reviews/<id>/) and the cover file name
+kind: film | book
+title / title_zh: string
+by / by_zh: string        # director or author
+year: int
+status: next | done       # only while unwritten: next = to watch/read (also halfway), done = finished, review to come
+douban: int               # optional, the number after /subject/ in the Douban address
+douban_rating: number     # optional, typed by hand (Douban has no public interface); shown as "豆瓣 9.3"
+imdb: string              # optional, films only, "tt..."
+imdb_rating: number       # written by `scripts/review.py ratings` from IMDb's daily dataset; shown as "IMDb 8.1"
+date: "YYYY-MM-DD"        # the rest is added once the review is written
+score: number             # 1-10, whole or .5 (7.5 punches 7 holes and half of the 8th)
+review_zh: |              # Markdown, blank line between paragraphs
+review: |                 # English version, translated from review_zh for every review; without it the EN page shows review_zh
+color: "#rrggbb"          # optional stub colour, otherwise taken from the poster
 ```
 
 ## CSS Architecture
@@ -217,6 +257,12 @@ Hard-won lessons: use RealVisXL (default), not flux-schnell (its fp8 build crash
 3. Add any new tech stack tags to `data/tech_icons.yml`
 4. If it links to a post via `secondary_btn_url`, the backlink appears automatically in that post's footer
 
+**New review (or an "in progress" entry):**
+Follow `.claude/skills/add-review/SKILL.md` (`/add-review`). In short:
+1. `python3 scripts/review.py find "<title>"`, then `film` or `book` adds the entry to `data/reviews.yml` and downloads a cover per language (`<id>.en.jpg`, `<id>.zh.jpg`; one shared file only when no second version exists). Look at every cover
+2. `status: next | done` until it is written. Then replace `status` with `date`, `score` and `review_zh`: it moves to the wall and gets its own page by itself
+3. Never invent scores or reviews: they are the author's own words. Never scrape TMDB's web pages or Douban: they refuse automated access
+
 **New i18n string:**
 1. Add key to `i18n/en.yaml`
 2. Add same key to `i18n/zh.yaml`
@@ -224,7 +270,7 @@ Hard-won lessons: use RealVisXL (default), not flux-schnell (its fp8 build crash
 
 ## Navigation & Pages
 
-- **Navbar:** Blog | Projects | About | Search
+- **Navbar:** Blog | Projects | Reviews | About | Search
 - Archive page exists at `/archives/` (linked from blog list header and post footer) — not in navbar
 - `/tags/` index page has been deleted — do not recreate it. Individual tag pages (`/tags/hugo/`) are kept for SEO
 

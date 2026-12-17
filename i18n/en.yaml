@@ -3,3 +3,81 @@
 
 - id: viewAllPosts
   translation: "View All Posts in Archive"
+
+- id: reviewsAll
+  translation: "All"
+
+- id: reviewsFilms
+  translation: "Films"
+
+- id: reviewsBooks
+  translation: "Books"
+
+- id: reviewsFilter
+  translation: "Filter reviews"
+
+- id: reviewsNextTitle
+  translation: "To watch and read"
+
+- id: reviewsNextNote
+  translation: "Queued up; notes once finished."
+
+- id: reviewsWantFilm
+  translation: "To watch"
+
+- id: reviewsWantBook
+  translation: "To read"
+
+- id: reviewsCard
+  translation: "Library Card"
+
+- id: reviewsUnit
+  translation: "/10"
+
+- id: reviewsHoles
+  translation: "{{ .score }} of 10 holes punched"
+
+- id: reviewsOpen
+  translation: "{{ .title }}, {{ .score }} out of 10. Read the review"
+
+- id: reviewsCloseLabel
+  translation: "{{ .title }}, {{ .score }} out of 10. Close the review"
+
+- id: reviewsShutFilm
+  translation: "Put the ticket back together"
+
+- id: reviewsShutBook
+  translation: "Slide the card back in"
+
+- id: reviewsPoster
+  translation: "Poster of {{ . }}"
+
+- id: reviewsCover
+  translation: "Cover of {{ . }}"
+
+- id: reviewsDoneTitle
+  translation: "Watched and read"
+
+- id: reviewsPendingTitle
+  translation: "Finished, not yet written"
+
+- id: reviewsPendingNote
+  translation: "Stubs kept, notes to come."
+
+- id: reviewsCredit
+  translation: "Posters and covers belong to their respective owners."
+
+- id: reviewsDouban
+  translation: "Douban"
+
+- id: reviewsRatedOn
+  translation: "{{ .site }} {{ .rating }}: {{ .title }} on {{ .site }} (opens in a new tab)"
+
+- id: reviewsOn
+  translation: "{{ .title }} on {{ .site }} (opens in a new tab)"
+
+- id: reviewsBack
+  translation: "All reviews"
+
+- id: reviewsPending
+  translation: "Unrated"

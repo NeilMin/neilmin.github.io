@@ -1,0 +1,499 @@
+# 书影 / Reviews：页面 /reviews/ 和 /zh/reviews/ 的唯一数据来源
+#
+# 一条记录先是预告，后是影评：
+#   还没写   只填基本信息和 status：
+#              next = 想看/读，出现在“想看想读的”
+#              done = 看完了但还没写，以一张没打孔的“待评”票放在票根墙下面
+#   写完了   补上 date、score、review_zh，自动变成票根墙上的一张（status 可以删掉），
+#            并自动生成自己的网页，进入站内搜索、RSS 和网站地图
+#
+# id         唯一的英文短名，也是网址：/zh/reviews/perfect-days/（发布后别再改）
+#            封面放 assets/images/reviews/（竖版 2:3，宽 450px 以上最清楚）：
+#              <id>.zh.jpg 中文页用，<id>.en.jpg 英文页用；只有一张时叫 <id>.jpg，两边共用
+# kind       film 或 book
+# title/by   英文片名、导演或作者；title_zh/by_zh 是中文
+# douban     豆瓣条目编号，就是网址里 /subject/ 后面那串数字
+# imdb       IMDb 编号，tt 开头，只有电影有；两个都可以不填
+# imdb_rating    IMDb 评分，不用手填：python3 scripts/review.py ratings 从 IMDb 官方数据写入和更新
+# douban_rating  豆瓣评分，豆瓣没有公开接口，只能手填；不填链接就只写“豆瓣”
+# review_zh  评语，空一行分段
+# review     英文版，由 review_zh 翻译；不写则英文页显示中文原文
+# color      可选，副券底色，例如 "#c2321d"；不填就从海报里自动取色
+
+# ---------- 想看 ----------
+
+- id: the-razors-edge
+  kind: book
+  title: "The Razor's Edge"
+  title_zh: 刀锋
+  by: W. Somerset Maugham
+  by_zh: 毛姆
+  year: 1944
+  douban: 2035162
+  status: next
+
+- id: 12-12-the-day
+  kind: film
+  title: "12.12: The Day"
+  title_zh: 首尔之春
+  by: Kim Sung-su
+  by_zh: 金性洙
+  year: 2023
+  douban: 35712804
+  imdb: tt22507524
+  imdb_rating: 7.5
+  status: next
+
+- id: f1
+  kind: film
+  title: F1
+  title_zh: F1：狂飙飞车
+  by: Joseph Kosinski
+  by_zh: 约瑟夫·科辛斯基
+  year: 2025
+  douban: 35689244
+  imdb: tt16311594
+  imdb_rating: 7.6
+  status: next
+
+- id: hacksaw-ridge
+  kind: film
+  title: Hacksaw Ridge
+  title_zh: 血战钢锯岭
+  by: Mel Gibson
+  by_zh: 梅尔·吉布森
+  year: 2016
+  douban: 26325320
+  imdb: tt2119532
+  imdb_rating: 8.1
+  status: next
+
+- id: lock-stock-and-two-smoking-barrels
+  kind: film
+  title: "Lock, Stock and Two Smoking Barrels"
+  title_zh: 两杆大烟枪
+  by: Guy Ritchie
+  by_zh: 盖·里奇
+  year: 1998
+  douban: 1293350
+  imdb: tt0120735
+  imdb_rating: 8.1
+  status: next
+
+- id: memento
+  kind: film
+  title: Memento
+  title_zh: 记忆碎片
+  by: Christopher Nolan
+  by_zh: 克里斯托弗·诺兰
+  year: 2000
+  douban: 1304447
+  imdb: tt0209144
+  imdb_rating: 8.4
+  status: next
+
+- id: minions-and-monsters
+  kind: film
+  title: "Minions & Monsters"
+  title_zh: 小黄人与大怪兽
+  by: Pierre Coffin
+  by_zh: 皮埃尔·科芬
+  year: 2026
+  douban: 36962219
+  imdb: tt32890033
+  imdb_rating: 6.3
+  status: next
+
+- id: paprika
+  kind: film
+  title: Paprika
+  title_zh: 红辣椒
+  by: Satoshi Kon
+  by_zh: 今敏
+  year: 2006
+  douban: 1865703
+  imdb: tt0851578
+  imdb_rating: 7.7
+  status: next
+
+- id: pulp-fiction
+  kind: film
+  title: Pulp Fiction
+  title_zh: 低俗小说
+  by: Quentin Tarantino
+  by_zh: 昆汀·塔伦蒂诺
+  year: 1994
+  douban: 1291832
+  imdb: tt0110912
+  imdb_rating: 8.8
+  status: next
+
+- id: the-spy-gone-north
+  kind: film
+  title: The Spy Gone North
+  title_zh: 特工
+  by: Yoon Jong-bin
+  by_zh: 尹钟彬
+  year: 2018
+  douban: 26683421
+  imdb: tt8290698
+  imdb_rating: 7.4
+  status: next
+
+- id: chungking-express
+  kind: film
+  title: Chungking Express
+  title_zh: 重庆森林
+  by: Wong Kar-wai
+  by_zh: 王家卫
+  year: 1994
+  douban: 1291999
+  imdb: tt0109424
+  imdb_rating: 7.9
+  status: next
+
+- id: devils-on-the-doorstep
+  kind: film
+  title: Devils on the Doorstep
+  title_zh: 鬼子来了
+  by: Jiang Wen
+  by_zh: 姜文
+  year: 2000
+  douban: 1291858
+  imdb: tt0245929
+  imdb_rating: 8.2
+  status: next
+
+- id: once-upon-a-time-in-the-middle-east
+  kind: film
+  title: Once Upon a Time in the Middle East
+  title_zh: 欢迎来龙餐馆
+  by: Wen Muye
+  by_zh: 文牧野
+  year: 2026
+  imdb: tt34386754
+  imdb_rating: 8.2
+  status: next
+
+- id: perfect-blue
+  kind: film
+  title: Perfect Blue
+  title_zh: 未麻的部屋
+  by: Satoshi Kon
+  by_zh: 今敏
+  year: 1997
+  douban: 1395091
+  imdb: tt0156887
+  imdb_rating: 8.0
+  status: next
+
+# ---------- 看完了，还没写 ----------
+
+- id: the-matrix
+  kind: film
+  title: The Matrix
+  title_zh: 黑客帝国
+  by: "Lana & Lilly Wachowski"
+  by_zh: 沃卓斯基姐妹
+  year: 1999
+  douban: 1291843
+  imdb: tt0133093
+  imdb_rating: 8.7
+  date: "2026-12-11"
+  status: done
+
+- id: ne-zha
+  kind: film
+  title: Ne Zha
+  title_zh: 哪吒之魔童降世
+  by: Jiaozi
+  by_zh: 饺子
+  year: 2019
+  douban: 26794435
+  imdb: tt10627720
+  imdb_rating: 7.3
+  date: "2026-10-12"
+  status: done
+
+- id: ne-zha-2
+  kind: film
+  title: Ne Zha 2
+  title_zh: 哪吒之魔童闹海
+  by: Jiaozi
+  by_zh: 饺子
+  year: 2025
+  douban: 34780991
+  imdb: tt34956443
+  imdb_rating: 7.9
+  date: "2026-10-22"
+  status: done
+
+- id: my-neighbor-totoro
+  kind: film
+  title: My Neighbor Totoro
+  title_zh: 龙猫
+  by: Hayao Miyazaki
+  by_zh: 宫崎骏
+  year: 1988
+  douban: 1291560
+  imdb: tt0096283
+  imdb_rating: 8.1
+  date: "2026-12-11"
+  status: done
+
+- id: the-godfather
+  kind: film
+  title: The Godfather
+  title_zh: 教父
+  by: Francis Ford Coppola
+  by_zh: 弗朗西斯·福特·科波拉
+  year: 1972
+  douban: 1291841
+  imdb: tt0068646
+  imdb_rating: 9.2
+  status: done
+
+- id: the-godfather-part-ii
+  kind: film
+  title: The Godfather Part II
+  title_zh: 教父2
+  by: Francis Ford Coppola
+  by_zh: 弗朗西斯·福特·科波拉
+  year: 1974
+  douban: 1299131
+  imdb: tt0071562
+  imdb_rating: 9.0
+  status: done
+
+- id: the-godfather-part-iii
+  kind: film
+  title: The Godfather Part III
+  title_zh: 教父3
+  by: Francis Ford Coppola
+  by_zh: 弗朗西斯·福特·科波拉
+  year: 1990
+  douban: 1294240
+  imdb: tt0099674
+  imdb_rating: 7.5
+  date: "2026-11-21"
+  status: done
+
+- id: dear-you
+  kind: film
+  title: Dear You
+  title_zh: 给阿嬷的情书
+  by: Lan Hongchun
+  by_zh: 蓝鸿春
+  year: 2026
+  douban: 37116446
+  douban_rating: 9.3
+  imdb: tt41791573
+  imdb_rating: 8.1
+  date: "2026-12-15"
+  score: 7.5
+  review_zh: |
+    我看的是普通话配音版本的《给阿嬷的情书》，听说潮汕话的会更好，这个版本会缺少一些味道。
+
+    电影里面很多地方都能看出来是一个新手导演拍出来的片儿，有很多镜头和情节转换的地方拍得很稚嫩。总体我感觉这个片儿有点儿过誉了。我完全没有 get 到为什么要代替男主回家写信来欺骗另一个女主，完全没有 get 到。
+  review: |
+    I watched the Mandarin dub of *Dear You*. I've heard the Teochew version is better; this one loses some of the flavor.
+
+    In many places you can tell it was made by a first-time director: a lot of the shots and scene transitions feel quite green. Overall I think it's a bit overrated. I didn't get at all why someone would write letters home in the male lead's place to deceive the other female lead. Didn't get it at all.
+
+- id: furious-7
+  kind: film
+  title: Furious 7
+  title_zh: 速度与激情7
+  by: James Wan
+  by_zh: 温子仁
+  year: 2015
+  douban: 23761370
+  imdb: tt2820852
+  imdb_rating: 7.1
+  date: "2026-10-22"
+  status: done
+
+- id: mission-impossible-the-final-reckoning
+  kind: film
+  title: "Mission: Impossible – The Final Reckoning"
+  title_zh: 碟中谍8：最终清算
+  by: Christopher McQuarrie
+  by_zh: 克里斯托弗·麦奎里
+  year: 2025
+  douban: 30433456
+  imdb: tt9603208
+  imdb_rating: 7.1
+  date: "2026-10-21"
+  status: done
+
+- id: inception
+  kind: film
+  title: Inception
+  title_zh: 盗梦空间
+  by: Christopher Nolan
+  by_zh: 克里斯托弗·诺兰
+  year: 2010
+  douban: 3541415
+  imdb: tt1375666
+  imdb_rating: 8.8
+  date: "2026-10-19"
+  status: done
+
+- id: spider-man-into-the-spider-verse
+  kind: film
+  title: "Spider-Man: Into the Spider-Verse"
+  title_zh: 蜘蛛侠：平行宇宙
+  by: "Bob Persichetti, Peter Ramsey & Rodney Rothman"
+  by_zh: 鲍勃·佩尔西凯蒂、彼得·拉姆齐、罗德尼·罗斯曼
+  year: 2018
+  douban: 26374197
+  imdb: tt4633694
+  imdb_rating: 8.4
+  date: "2026-10-10"
+  status: done
+
+- id: spider-man-across-the-spider-verse
+  kind: film
+  title: "Spider-Man: Across the Spider-Verse"
+  title_zh: 蜘蛛侠：纵横宇宙
+  by: "Joaquim Dos Santos, Kemp Powers & Justin K. Thompson"
+  by_zh: 若阿金·多斯·桑托斯、凯普·鲍尔斯、贾斯汀·K·汤普森
+  year: 2023
+  douban: 30391186
+  imdb: tt9362722
+  imdb_rating: 8.5
+  date: "2026-10-11"
+  status: done
+
+- id: spider-man-brand-new-day
+  kind: film
+  title: "Spider-Man: Brand New Day"
+  title_zh: 蜘蛛侠：崭新之日
+  by: Destin Daniel Cretton
+  by_zh: 德斯汀·克里顿
+  year: 2026
+  douban: 36246195
+  imdb: tt22084616
+  imdb_rating: 7.8
+  date: "2026-10-16"
+  status: done
+
+- id: the-year-earth-changed
+  kind: film
+  title: The Year Earth Changed
+  title_zh: 地球改变的一年
+  by: Tom Beard
+  by_zh: 汤姆·比尔德
+  year: 2021
+  imdb: tt14372240
+  imdb_rating: 8.2
+  date: "2026-10-12"
+  status: done
+
+- id: backrooms
+  kind: film
+  title: Backrooms
+  title_zh: 后室
+  by: Kane Parsons
+  by_zh: 凯恩·帕森斯
+  year: 2026
+  douban: 36235977
+  imdb: tt26657236
+  imdb_rating: 6.7
+  date: "2026-10-02"
+  status: done
+
+- id: love-death-and-robots-season-4
+  kind: film
+  title: "Love, Death & Robots: Season 4"
+  title_zh: 爱，死亡和机器人 第四季
+  by: Tim Miller
+  by_zh: 蒂姆·米勒
+  year: 2025
+  imdb: tt9561862
+  imdb_rating: 8.4
+  status: done
+
+- id: severance-season-1
+  kind: film
+  title: "Severance: Season 1"
+  title_zh: 人生切割术 第一季
+  by: Dan Erickson
+  by_zh: 丹·埃里克森
+  year: 2022
+  douban: 34885342
+  imdb: tt11280740
+  imdb_rating: 8.6
+  status: done
+
+- id: dune
+  kind: film
+  title: Dune
+  title_zh: 沙丘
+  by: Denis Villeneuve
+  by_zh: 丹尼斯·维伦纽瓦
+  year: 2021
+  douban: 3001114
+  imdb: tt1160419
+  imdb_rating: 8.0
+  status: done
+
+- id: dune-part-two
+  kind: film
+  title: "Dune: Part Two"
+  title_zh: 沙丘2
+  by: Denis Villeneuve
+  by_zh: 丹尼斯·维伦纽瓦
+  year: 2024
+  douban: 35575567
+  imdb: tt15239678
+  imdb_rating: 8.4
+  status: done
+
+- id: successor
+  kind: film
+  title: Successor
+  title_zh: 抓娃娃
+  by: "Yan Fei & Peng Damo"
+  by_zh: 闫非、彭大魔
+  year: 2024
+  douban: 36653918
+  imdb: tt32613601
+  imdb_rating: 6.7
+  status: done
+
+- id: the-substance
+  kind: film
+  title: The Substance
+  title_zh: 某种物质
+  by: Coralie Fargeat
+  by_zh: 科拉莉·法尔雅
+  year: 2024
+  douban: 35882838
+  imdb: tt17526714
+  imdb_rating: 7.2
+  status: done
+
+- id: kill-bill-volume-1
+  kind: film
+  title: "Kill Bill: Volume 1"
+  title_zh: 杀死比尔1
+  by: Quentin Tarantino
+  by_zh: 昆汀·塔伦蒂诺
+  year: 2003
+  douban: 1291580
+  imdb: tt0266697
+  imdb_rating: 8.2
+  status: done
+
+- id: kill-bill-volume-2
+  kind: film
+  title: "Kill Bill: Volume 2"
+  title_zh: 杀死比尔2
+  by: Quentin Tarantino
+  by_zh: 昆汀·塔伦蒂诺
+  year: 2004
+  douban: 1291584
+  imdb: tt0378194
+  imdb_rating: 8.0
+  status: done

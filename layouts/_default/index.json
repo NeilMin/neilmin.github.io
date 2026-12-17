@@ -1,9 +1,14 @@
 {{- $index := slice -}}
 {{- range site.RegularPages -}}
   {{- if and (not .Params.searchHidden) (ne .Layout `archives`) (ne .Layout `search`) -}}
+    {{- $content := .Plain -}}
+    {{- /* Reviews are also found by director, author and the title in the other language */ -}}
+    {{- if eq .Section "reviews" -}}
+      {{- $content = printf "%v %v %v %s" .Params.name .Params.other .Params.by $content -}}
+    {{- end -}}
     {{- $index = $index | append (dict
       "title" .Title
-      "content" .Plain
+      "content" $content
       "permalink" .Permalink
       "summary" (.Summary | plainify | htmlUnescape)
       "tags" (.Params.tags | default (slice))

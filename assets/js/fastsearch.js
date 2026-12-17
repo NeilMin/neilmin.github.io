@@ -73,8 +73,9 @@ function reset() {
     sInput.focus(); // shift focus to input box
 }
 
-// execute search as each character is typed
-sInput.onkeyup = function (e) {
+// Search whenever the text changes. "input" rather than "keyup": Chinese input methods,
+// pasting and phone keyboards can change the text without any key event.
+sInput.oninput = function (e) {
     if (fuse) {
         var query = this.value.trim();
         if (query === '') {
