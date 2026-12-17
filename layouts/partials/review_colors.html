@@ -1,0 +1,39 @@
+{{- /*
+  Ticket stub colours for one film. Params: id, lang, color. Returns a dict with "bg" and "fg".
+  Uses the entry's own color if set, otherwise the most saturated dominant colour
+  of that language's poster that still allows readable text. "fg" is whichever of cream or
+  near-black has the higher contrast on "bg".
+*/ -}}
+{{- $candidates := slice -}}
+{{- with .color -}}
+  {{- $candidates = slice . -}}
+{{- else -}}
+  {{- with partial "review_cover_file.html" . -}}
+    {{- range .Colors }}{{ $candidates = $candidates | append .ColorHex }}{{ end -}}
+  {{- end -}}
+{{- end -}}
+{{- $fixed := ne (.color | default "") "" -}}
+{{- $best := dict "bg" "#d9c7a6" "fg" "#170c05" -}}
+{{- $bestSaturation := -1.0 -}}
+{{- range $candidates -}}
+  {{- $hex := strings.TrimPrefix "#" . -}}
+  {{- $rgb := slice -}}
+  {{- range slice 0 2 4 }}{{ $rgb = $rgb | append (int (printf "0x%s" (substr $hex . 2))) }}{{ end -}}
+  {{- $linear := slice -}}
+  {{- range $rgb -}}
+    {{- $c := div (float .) 255.0 -}}
+    {{- $linear = $linear | append (cond (le $c 0.04045) (div $c 12.92) (math.Pow (div (add $c 0.055) 1.055) 2.4)) -}}
+  {{- end -}}
+  {{- $lum := add (mul 0.2126 (index $linear 0)) (mul 0.7152 (index $linear 1)) (mul 0.0722 (index $linear 2)) -}}
+  {{- $onCream := div 1.007 (add $lum 0.05) -}}
+  {{- $onDark := div (add $lum 0.05) 0.054 -}}
+  {{- $max := math.Max (index $rgb 0) (index $rgb 1) (index $rgb 2) -}}
+  {{- $min := math.Min (index $rgb 0) (index $rgb 1) (index $rgb 2) -}}
+  {{- $saturation := div (sub $max $min) (math.Max $max 1) -}}
+  {{- $readable := and (ge (math.Max $onCream $onDark) 4.5) (ge $lum 0.06) -}}
+  {{- if or $fixed (and $readable (gt $saturation $bestSaturation)) -}}
+    {{- $best = dict "bg" . "fg" (cond (gt $onCream $onDark) "#fffaf0" "#170c05") -}}
+    {{- $bestSaturation = $saturation -}}
+  {{- end -}}
+{{- end -}}
+{{- return $best -}}

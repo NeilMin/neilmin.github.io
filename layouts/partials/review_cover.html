@@ -1,0 +1,8 @@
+{{- /* Cover image of one review entry. Params: id, lang, alt, width (CSS px), sizes, loading */ -}}
+{{- $img := partial "review_cover_file.html" . -}}
+{{- if not $img }}{{ errorf "data/reviews.yml: no cover for %q. Add %s.en.jpg and %s.zh.jpg, or one shared %s.jpg, to assets/images/reviews/" .id .id .id .id }}{{ else -}}
+{{- $small := $img.Fill (printf "%dx%d Center webp q82" .width (int (mul .width 1.5))) -}}
+{{- $largeWidth := math.Min (mul .width 2) $img.Width (div $img.Height 1.5) | int -}}
+{{- $large := $img.Fill (printf "%dx%d Center webp q80" $largeWidth (int (mul $largeWidth 1.5))) -}}
+<img src="{{ $small.RelPermalink }}" srcset="{{ $small.RelPermalink }} {{ .width }}w{{ if gt $largeWidth .width }}, {{ $large.RelPermalink }} {{ $largeWidth }}w{{ end }}" sizes="{{ .sizes }}" width="{{ .width }}" height="{{ int (mul .width 1.5) }}" alt="{{ .alt }}" loading="{{ .loading | default "lazy" }}" decoding="async">
+{{- end -}}

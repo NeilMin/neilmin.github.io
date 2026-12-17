@@ -1,0 +1,12 @@
+{{- /*
+  Finds the cover for one review in the current language.
+  Order: <id>.<lang>.jpg, then the shared <id>.jpg, then the other language's file.
+  Params: id, lang. Returns an image resource, or "" if there is none.
+*/ -}}
+{{- $base := printf "images/reviews/%s" .id -}}
+{{- $names := slice (printf "%s.%s.jpg" $base .lang) (printf "%s.jpg" $base) (printf "%s.%s.jpg" $base (cond (eq .lang "zh") "en" "zh")) -}}
+{{- $file := "" -}}
+{{- range $names -}}
+  {{- if not $file }}{{ with resources.Get . }}{{ $file = . }}{{ end }}{{ end -}}
+{{- end -}}
+{{- return $file -}}

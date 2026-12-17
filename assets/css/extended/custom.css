@@ -1973,3 +1973,922 @@ svg.chart .c-bar-peak { opacity: 1; }
     svg.chart .c-tick  { font-size: 20px; }
     svg.chart .c-value { font-size: 24px; }
 }
+
+/* ============================================================
+   Reviews (/reviews/, /zh/reviews/): ticket stubs and library cards
+   Markup: layouts/partials/review_ticket.html · Behaviour: assets/js/reviews-wall.js
+
+   A review is one grid: cover | paper | stub. Closed, the cover and the stub
+   touch along the perforation; open, they move apart and the paper between
+   them shows. Films tear, books slide their card out.
+
+   The page stays inside the 720px column every other page uses. All ticket
+   measurements derive from --ticket (the width of one closed ticket), so the
+   same drawing works three, two or one to a row.
+   ============================================================ */
+.reviews {
+    --sheet: rgb(255, 252, 244);
+    --sheet-ink: rgb(38, 53, 92);
+    --card: rgb(236, 216, 169);
+    --card-ink: rgb(51, 35, 15);
+    --card-rule: rgb(165, 64, 44);
+    --digits: "Barlow Condensed", "Arial Narrow", "PingFang SC", sans-serif;
+    --hand: "Kaiti SC", "STKaiti", "LXGW WenKai TC", "KaiTi", serif;
+    --serif: "Fraunces", "Songti SC", "STSong", "SimSun", Georgia, serif;
+    --lift: drop-shadow(0 1px 1px rgba(20, 8, 0, 0.3)) drop-shadow(0 8px 11px rgba(20, 8, 0, 0.22));
+    container-type: inline-size;
+    padding-bottom: 2rem;
+}
+
+html[data-theme="dark"] .reviews {
+    --sheet: rgb(238, 228, 207);
+}
+
+.reviews [hidden] {
+    display: none !important;
+}
+
+.reviews button {
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.reviews :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+    border-radius: 4px;
+}
+
+.reviews__intro {
+    margin-top: 0.4rem;
+    color: var(--secondary);
+    text-wrap: pretty;
+}
+
+.reviews__section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 0.9rem;
+    margin: 2.5rem 0 1.1rem;
+}
+
+.reviews-next .reviews__section-head,
+.reviews-pending .reviews__section-head {
+    align-items: baseline;
+    justify-content: flex-start;
+}
+
+/* The first section sits close to the intro, the later ones further apart */
+.reviews > section:first-child .reviews__section-head {
+    margin-top: 1.75rem;
+}
+
+.reviews > section + section .reviews__section-head {
+    margin-top: 3.5rem;
+}
+
+.reviews-pending .reviews__filter {
+    margin-left: auto;
+}
+
+.reviews__section-title {
+    font-size: 1.35rem;
+    line-height: 1.3;
+}
+
+.reviews__filter {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.reviews__filter .projects-filter__link {
+    font-size: 0.9rem;
+}
+
+.reviews__credit {
+    margin-top: 3.5rem;
+    color: var(--secondary);
+    font-size: 0.75rem;
+    line-height: 1.5;
+}
+
+.reviews__credit p + p {
+    margin-top: 0.35rem;
+}
+
+.reviews__credit p > a {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+    text-underline-offset: 3px;
+}
+
+.reviews__tmdb {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    text-wrap: pretty;
+}
+
+.reviews__tmdb a {
+    flex: none;
+    line-height: 0;
+}
+
+.reviews__tmdb img {
+    width: 28px;
+    height: auto;
+}
+
+/* ---- Ten holes: punched = points scored ---- */
+.review-holes {
+    --hole: 8px;
+    display: grid;
+    grid-template-columns: repeat(5, var(--hole));
+    gap: calc(var(--hole) * 0.375);
+}
+
+.review-holes i {
+    width: var(--hole);
+    height: var(--hole);
+    border: 1.2px solid currentColor;
+    border-radius: 50%;
+}
+
+.review-holes .is-punched {
+    background: var(--theme);
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+
+/* Half a point: only the left half of the hole is punched */
+.review-holes .is-half {
+    background: linear-gradient(90deg, var(--theme) 50%, transparent 50%);
+    box-shadow: none;
+}
+
+/* ---- In progress: tickets nobody has punched yet ---- */
+.reviews__section-note {
+    color: var(--secondary);
+    font-size: 0.95rem;
+}
+
+.reviews-next__list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem 24px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.next-ticket {
+    --perforation: 68px;
+    --line: color-mix(in srgb, var(--secondary) 45%, transparent);
+    display: grid;
+    grid-template-columns: var(--perforation) minmax(0, 1fr);
+    min-height: 102px;
+    background: var(--entry);
+    box-shadow: inset 0 0 0 1px var(--line);
+    -webkit-mask:
+        radial-gradient(circle 6px at var(--perforation) 0, #0000 94%, #000),
+        radial-gradient(circle 6px at var(--perforation) 100%, #0000 94%, #000);
+    -webkit-mask-composite: source-in;
+    mask:
+        radial-gradient(circle 6px at var(--perforation) 0, #0000 94%, #000),
+        radial-gradient(circle 6px at var(--perforation) 100%, #0000 94%, #000);
+    mask-composite: intersect;
+}
+
+.next-ticket__cover {
+    position: relative;
+}
+
+.next-ticket__cover img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.next-ticket__body {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+    padding: 9px 6px 11px 13px;
+    border-left: 2px dashed var(--line);
+}
+
+.next-ticket__status {
+    color: var(--secondary);
+    font-size: 0.8rem;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.next-ticket__title {
+    margin-top: 1px;
+    font-size: 1.05rem;
+    line-height: 1.22;
+}
+
+/* Latin titles run longer: smaller, so the cover keeps its shape */
+.next-ticket__title:lang(en) {
+    font-size: 0.95rem;
+}
+
+.next-ticket__by {
+    margin: 2px 0 8px;
+    color: var(--secondary);
+    font-size: 0.78rem;
+    line-height: 1.35;
+}
+
+.next-ticket .review-holes {
+    grid-template-columns: repeat(10, var(--hole));
+    margin-top: auto;
+    color: color-mix(in srgb, var(--secondary) 70%, transparent);
+}
+
+/* Worked out once on the grid and handed down as a length, so 100cqw keeps
+   meaning the wall's width inside the stub's own container (.review__spine) */
+@property --ticket {
+    syntax: "<length>";
+    inherits: true;
+    initial-value: 0px;
+}
+
+/* ---- The wall ---- */
+.reviews-grid {
+    --columns: 3;
+    --gutter: 24px;
+    --ticket: calc((100cqw - var(--gutter) * (var(--columns) - 1)) / var(--columns));
+    --cover: calc(var(--ticket) * 0.68);
+    --stub-width: calc(var(--ticket) * 0.32);
+    --height: calc(var(--cover) * 1.5);
+    --sideways: 1;
+    display: grid;
+    grid-template-columns: repeat(var(--columns), var(--ticket));
+    justify-content: center;
+    align-items: start;
+    gap: 34px var(--gutter);
+    overflow-anchor: none;
+}
+
+.review {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--cover) var(--stub-width);
+    align-items: start;
+    scroll-margin-top: 24px;
+    animation: review-in 0.5s cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
+    animation-delay: calc(min(var(--i), 8) * 60ms);
+}
+
+.review[data-open="false"] {
+    transform: rotate(var(--tilt));
+}
+
+/* Not written yet: smaller tickets, four to a row (two on a phone) */
+.reviews-grid--pending {
+    --columns: 4;
+    --gutter: 18px;
+    row-gap: 26px;
+}
+
+.reviews-grid--pending .review__spine-title {
+    --title-max: max(13px, calc(var(--ticket) * 0.078));
+}
+
+/* A review's own page: one ticket, already open, no entrance */
+.reviews-grid--still .review {
+    animation: none;
+}
+
+@keyframes review-in {
+    from {
+        opacity: 0;
+        translate: 0 18px;
+    }
+}
+
+.review__toggle {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    background: none;
+    border: 0;
+}
+
+.review__cover,
+.review__stub {
+    position: relative;
+    z-index: 1;
+    grid-row: 1;
+    height: var(--height);
+    filter: var(--lift);
+}
+
+.review__cover {
+    grid-column: 1;
+}
+
+.review__stub {
+    grid-column: 2;
+}
+
+.review__print {
+    position: relative;
+    height: 100%;
+    overflow: hidden;
+    background: var(--tertiary);
+}
+
+.review__print img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.review__stub-face {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    gap: calc(var(--ticket) * 0.03);
+    height: 100%;
+    transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.review__stub .review-holes {
+    --hole: calc(var(--ticket) * 0.036);
+}
+
+.review__score,
+.review__stamp,
+.review__date {
+    font-family: var(--digits);
+    font-weight: 700;
+}
+
+.review__score {
+    display: flex;
+    align-items: baseline;
+    font-size: calc(var(--ticket) * 0.205);
+    line-height: 0.86;
+    letter-spacing: -0.03em;
+}
+
+.review__score small,
+.review__stamp small {
+    margin-left: 2px;
+    font-size: clamp(11px, calc(var(--ticket) * 0.046), 14px);
+    font-weight: 500;
+    letter-spacing: 0;
+}
+
+/* Finished, not reviewed yet: the ticket is on the wall, nobody has punched it */
+.review__pending {
+    font-family: var(--serif);
+    font-size: calc(var(--ticket) * 0.07);
+    font-weight: 800;
+    line-height: 1.2;
+}
+
+.review__pending:lang(en) {
+    font-family: var(--digits);
+    font-weight: 600;
+}
+
+.review--pending .review__stamp {
+    align-items: center;
+    border-style: dashed;
+    outline: 0;
+    font-family: var(--serif);
+    font-size: calc(var(--ticket) * 0.05);
+    line-height: 1.1;
+}
+
+/* Takes the room between the score and the date; the title sizes itself to it */
+.review__spine {
+    container-type: size;
+    display: flex;
+    flex: 1 1 0;
+    justify-content: center;
+    align-items: flex-start;
+    width: 100%;
+    min-height: 0;
+}
+
+/* Chinese titles run down the stub in one column: as large as --title-max, smaller
+   when it is long (--chars, set by the template), never under --title-min. Only a
+   title too long even then takes a second column: split at its punctuation
+   (碟中谍8： / 最终清算), or evenly when it has none (--plain) */
+.review__spine-title {
+    --title-max: calc(var(--ticket) * 0.078);
+    --title-min: max(11px, calc(var(--ticket) * 0.058));
+    max-height: 100cqh;
+    font-family: var(--serif);
+    font-size: clamp(var(--title-min), calc(100cqh / (var(--chars, 4) * 1.06)), var(--title-max));
+    font-weight: 900;
+    line-height: 1.2;
+    letter-spacing: 0.04em;
+    text-wrap: balance;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    writing-mode: vertical-rl;
+}
+
+.review__spine-title--plain {
+    word-break: normal;
+}
+
+.review__spine-title:lang(en) {
+    letter-spacing: 0;
+}
+
+/* The day it was watched or read, horizontal in both languages */
+.review__date {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    line-height: 1;
+}
+
+.review__date span:first-child {
+    font-size: clamp(10px, calc(var(--ticket) * 0.046), 12px);
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-indent: 0.14em;
+    opacity: 0.82;
+}
+
+.review__date span:last-child {
+    margin-top: 2px;
+    font-size: clamp(14px, calc(var(--ticket) * 0.075), 18px);
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+}
+
+.review__date:lang(zh) {
+    flex-direction: row;
+    align-items: baseline;
+}
+
+.review__date:lang(zh) span {
+    margin: 0;
+    font-size: clamp(12.5px, calc(var(--ticket) * 0.06), 16px);
+    letter-spacing: 0.02em;
+    text-indent: 0;
+}
+
+/* Film: scalloped edges that close into a row of round holes */
+.review--film .review__print,
+.review--film .review__stub-face {
+    --edge: 0;
+    -webkit-mask:
+        radial-gradient(circle 2.8px at var(--edge) 50%, #0000 94%, #000) 0 0 / 100% 10px repeat round,
+        radial-gradient(circle 8px at var(--edge) 0, #0000 95%, #000),
+        radial-gradient(circle 8px at var(--edge) 100%, #0000 95%, #000);
+    -webkit-mask-composite: source-in;
+    mask:
+        radial-gradient(circle 2.8px at var(--edge) 50%, #0000 94%, #000) 0 0 / 100% 10px repeat round,
+        radial-gradient(circle 8px at var(--edge) 0, #0000 95%, #000),
+        radial-gradient(circle 8px at var(--edge) 100%, #0000 95%, #000);
+    mask-composite: intersect;
+}
+
+.review--film .review__print {
+    --edge: 100%;
+}
+
+.review--film .review__stub-face {
+    padding: calc(var(--ticket) * 0.055) 0 calc(var(--ticket) * 0.06);
+    background: var(--stub);
+    color: var(--on-stub);
+    transform-origin: 0 100%;
+}
+
+/* Book: a cover with a spine, and a library card tucked behind it */
+.review--book .review__cover {
+    z-index: 2;
+}
+
+.review--book .review__print {
+    border-radius: 2px 4px 4px 2px;
+}
+
+.review--book .review__print::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0.22) 0 2px, rgba(0, 0, 0, 0.2) 4px, rgba(255, 255, 255, 0.12) 7px, transparent 15px);
+}
+
+.review--book .review__stub {
+    padding: calc(var(--ticket) * 0.055) 0;
+}
+
+.review--book .review__stub-face {
+    width: calc(100% + 6px);
+    margin-left: -6px;
+    padding: calc(var(--ticket) * 0.036) 0 calc(var(--ticket) * 0.042) 6px;
+    border-radius: 0 4px 4px 0;
+    background: var(--card);
+    color: var(--card-ink);
+}
+
+.review--book .review__date {
+    color: var(--ink);
+}
+
+/* English titles: across the stub, in the narrow face of the score, broken
+   between words (and inside long ones only when they cannot fit) */
+.review__stub .review__spine-title:lang(en) {
+    max-width: 100%;
+    max-height: none;
+    padding-inline: calc(var(--ticket) * 0.022);
+    font-family: var(--digits);
+    font-size: max(12px, calc(var(--ticket) * 0.076));
+    font-weight: 600;
+    line-height: 1.04;
+    text-align: center;
+    hyphens: auto;
+    word-break: normal;
+    writing-mode: horizontal-tb;
+}
+
+.review__stub .review__spine-title--s:lang(en) {
+    font-size: max(11.5px, calc(var(--ticket) * 0.07));
+}
+
+.review__stub .review__spine-title--xs:lang(en) {
+    font-size: max(11px, calc(var(--ticket) * 0.064));
+}
+
+.review__card-name {
+    padding: 0 2px 4px;
+    border-bottom: 3px double var(--card-rule);
+    font-family: var(--serif);
+    font-size: clamp(12px, calc(var(--ticket) * 0.05), 14px);
+    font-weight: 800;
+    line-height: 1.35;
+    letter-spacing: 0.1em;
+    text-indent: 0.1em;
+    white-space: nowrap;
+}
+
+.review__card-name:lang(en) {
+    padding-inline: 0;
+    font-family: var(--digits);
+    font-size: clamp(13px, calc(var(--ticket) * 0.055), 16px);
+    font-weight: 600;
+    letter-spacing: 0;
+    text-indent: 0;
+}
+
+.review__stamp {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    width: calc(var(--ticket) * 0.235);
+    height: calc(var(--ticket) * 0.235);
+    border: 2px solid var(--ink);
+    border-radius: 50%;
+    outline: 1px solid var(--ink);
+    outline-offset: -5px;
+    color: var(--ink);
+    font-size: calc(var(--ticket) * 0.13);
+    line-height: calc(var(--ticket) * 0.235 - 4px);
+    transform: rotate(-11deg);
+}
+
+.review__stamp small {
+    margin-left: 0;
+    font-weight: 600;
+}
+
+@media (hover: hover) {
+    .review--film[data-open="false"]:not(.review--pending):hover .review__stub-face {
+        transform: translateX(5px) rotate(2.6deg);
+    }
+
+    .review--book[data-open="false"]:not(.review--pending):hover .review__stub-face {
+        transform: translateX(10px);
+    }
+}
+
+/* ---- The paper inside ---- */
+.review__paper {
+    display: none;
+    position: relative;
+    z-index: 0;
+    min-width: 0;
+    box-shadow: 0 1px 2px rgba(40, 18, 4, 0.22), 0 12px 22px rgba(40, 18, 4, 0.13);
+}
+
+.review[data-open="true"] .review__paper {
+    display: block;
+}
+
+.review--film .review__paper {
+    background: var(--sheet);
+    color: var(--sheet-ink);
+}
+
+.review--book .review__paper {
+    border-radius: 0 4px 4px 0;
+    background: var(--card);
+    color: var(--card-ink);
+}
+
+.review__title {
+    color: inherit;
+    font-size: 27px;
+    font-weight: 900;
+    line-height: 1.22;
+}
+
+/* On the wall the title leads to the review's own page */
+.review__title a {
+    color: inherit;
+}
+
+.review__title a:hover,
+.review__title a:focus-visible {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 5px;
+}
+
+.review__meta {
+    margin: 5px 0 16px;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.review__text {
+    font-family: var(--hand);
+    font-size: 18px;
+    line-height: 1.78;
+    text-wrap: pretty;
+    overflow-wrap: anywhere;
+}
+
+.review__text p {
+    margin: 0 0 0.7em;
+}
+
+.review__text a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+.review--book .review__text {
+    line-height: 34px;
+    background: repeating-linear-gradient(transparent 0 33px, rgba(52, 88, 128, 0.34) 33px 34px);
+}
+
+.review--book .review__text p {
+    margin: 0;
+    text-indent: 2em;
+}
+
+.review__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    column-gap: 1.5rem;
+}
+
+/* Quiet on purpose: the ink of the paper, small, underlined only on hover */
+.review__links {
+    display: flex;
+    gap: 1.1rem;
+    margin: 0;
+    font-size: 13px;
+}
+
+.review__links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: color-mix(in srgb, currentColor 78%, transparent);
+}
+
+/* The rating, a touch darker than the site's name */
+.review__links b {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: color-mix(in srgb, currentColor 80%, rgb(20, 20, 40));
+}
+
+.review__links a:hover,
+.review__links a:focus-visible {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+/* Close (or, on a review's own page, back): a small round arrow. The words are
+   its label for screen readers and its tooltip. */
+.review__shut {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    margin: 6px 0;
+    padding: 0;
+    background: none;
+    border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+    border-radius: 50%;
+    color: rgb(148, 52, 24);
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+/* A bigger target than it looks */
+.review__shut::after {
+    content: "";
+    position: absolute;
+    inset: -6px;
+    border-radius: 50%;
+}
+
+.review__shut:hover {
+    background: color-mix(in srgb, currentColor 10%, transparent);
+    color: rgb(109, 36, 16);
+}
+
+.review__shut svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* Open: the ticket takes the full row and its halves move to the edges,
+   where they stay in view while you read */
+.review[data-open="true"] {
+    grid-column: 1 / -1;
+    grid-template-columns: var(--cover) minmax(0, 1fr) var(--stub-width);
+}
+
+.review[data-open="true"] .review__cover,
+.review[data-open="true"] .review__stub {
+    position: sticky;
+    top: 24px;
+}
+
+.review[data-open="true"] .review__stub {
+    grid-column: 3;
+}
+
+.review[data-open="true"] .review__toggle {
+    right: auto;
+    bottom: auto;
+    width: var(--cover);
+    height: var(--height);
+}
+
+.review--film[data-open="true"] .review__paper {
+    grid-area: 1 / 2;
+    min-height: calc(var(--height) + 28px);
+    margin: 10px -10px 0;
+    padding: 24px 38px 8px 42px;
+}
+
+.review--book[data-open="true"] .review__paper {
+    --end: var(--stub-width);
+    grid-area: 1 / 2 / auto / 4;
+    min-height: var(--height);
+    margin: calc(var(--ticket) * 0.055) 0 0 -8px;
+    padding: 20px calc(var(--end) + 24px) 6px 40px;
+    background: linear-gradient(var(--card-rule), var(--card-rule)) calc(100% - var(--end)) 0 / 1.5px 100% no-repeat var(--card);
+}
+
+/* The end of the card is part of the card now, not a piece on top of it */
+.review--book[data-open="true"] .review__stub {
+    filter: none;
+}
+
+.review--book[data-open="true"] .review__stub-face {
+    width: 100%;
+    margin-left: 0;
+    padding-left: 0;
+    background: none;
+}
+
+/* Narrower than the column: the paper comes out underneath instead */
+@container (max-width: 639px) {
+    .reviews-grid {
+        --columns: 2;
+        --gutter: 20px;
+        --sideways: 0;
+    }
+
+    .review__shut--fold svg {
+        rotate: 90deg;
+    }
+
+    .reviews-grid--pending {
+        --columns: 3;
+        --gutter: 16px;
+    }
+
+    .review[data-open="true"] .review__cover,
+    .review[data-open="true"] .review__stub {
+        position: relative;
+        top: 0;
+    }
+
+    .review[data-open="true"] .review__stub {
+        grid-column: 2;
+    }
+
+    .review[data-open="true"] {
+        grid-template-columns: var(--cover) var(--stub-width) minmax(0, 1fr);
+    }
+
+    .review.review[data-open="true"] .review__paper {
+        grid-area: 2 / 1 / auto / -1;
+        min-height: 0;
+        margin: -16px 0 0;
+        padding: 38px 24px 8px;
+    }
+
+    .review--film[data-open="true"] .review__stub-face {
+        transform: translateX(3px) rotate(1.3deg);
+    }
+
+    .review--book[data-open="true"] .review__paper {
+        border-radius: 4px;
+        background: var(--card);
+    }
+
+    .review--book[data-open="true"] .review__stub {
+        filter: var(--lift);
+    }
+
+    .review--book[data-open="true"] .review__stub-face {
+        width: calc(100% + 6px);
+        margin-left: -6px;
+        padding-left: 6px;
+        background: var(--card);
+    }
+
+    /* One swipeable row, so the previews never push the wall off the screen */
+    .reviews-next__list {
+        grid-template-columns: none;
+        grid-auto-columns: min(250px, 78%);
+        grid-auto-flow: column;
+        gap: 14px;
+        margin-inline: calc(var(--gap) * -1);
+        padding-inline: var(--gap);
+        overflow-x: auto;
+        scroll-padding-inline: var(--gap);
+        scroll-snap-type: x proximity;
+        scrollbar-width: none;
+    }
+
+    .next-ticket {
+        scroll-snap-align: start;
+    }
+}
+
+@container (max-width: 479px) {
+    .reviews-grid {
+        --columns: 1;
+        --ticket: min(320px, 100cqw);
+    }
+
+    .reviews-grid--pending {
+        --columns: 2;
+        --gutter: 16px;
+        --ticket: calc((100cqw - var(--gutter)) / 2);
+    }
+
+    .review[data-open="true"] {
+        width: var(--ticket);
+        grid-template-columns: var(--cover) var(--stub-width);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .review {
+        animation: none;
+    }
+
+    .review__stub-face {
+        transition: none;
+    }
+}

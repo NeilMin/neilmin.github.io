@@ -1,0 +1,19 @@
+# Layered on top of the site's own hugo.toml by playwright.config.js: the real site,
+# but with the test reviews in this folder. The tests then keep working whatever is
+# in data/reviews.yml.
+[module]
+  [[module.mounts]]
+    source = 'data/projects.yml'
+    target = 'data/projects.yml'
+  [[module.mounts]]
+    source = 'data/tech_icons.yml'
+    target = 'data/tech_icons.yml'
+  [[module.mounts]]
+    source = 'tests/fixtures/reviews/reviews.yml'
+    target = 'data/reviews.yml'
+  [[module.mounts]]
+    source = 'assets'
+    target = 'assets'
+  [[module.mounts]]
+    source = 'tests/fixtures/reviews/images'
+    target = 'assets/images/reviews'

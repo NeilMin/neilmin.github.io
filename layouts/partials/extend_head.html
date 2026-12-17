@@ -7,6 +7,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&display=swap" rel="stylesheet">
+{{- if eq .Section "reviews" }}
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+{{- /* Handwriting fallback for devices without a Kaiti font; loaded without blocking the page */}}
+<link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+{{- end }}
 <link rel="manifest" href="/site.webmanifest">
 {{- $sitePreferences := resources.Get "js/site-preferences.js" | resources.Minify | fingerprint -}}
 {{- $languagePaths := dict -}}

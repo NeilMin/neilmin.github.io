@@ -1,0 +1,12 @@
+{{- define "main" }}
+{{- /* A review's own page: the same ticket, always open. Readers get here from search, RSS or a shared link. */}}
+<header class="page-header">
+  {{- partial "breadcrumbs.html" . }}
+</header>
+<div class="reviews">
+  <div class="reviews-grid reviews-grid--still">
+    {{- partial "review_ticket.html" (dict "page" . "index" 0 "open" true) }}
+  </div>
+  {{- partial "review_credit.html" . }}
+</div>
+{{- end }}

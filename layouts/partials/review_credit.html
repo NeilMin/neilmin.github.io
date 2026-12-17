@@ -1,0 +1,16 @@
+{{- /* Bottom of the reviews pages. TMDB asks for this exact sentence and its logo wherever its posters are used. */ -}}
+{{- /* IMDb asks for this line wherever its ratings are shown */}}
+{{- $imdb := false }}
+{{- if .IsPage }}{{ $imdb = .Params.imdb_rating }}
+{{- else }}{{ range .RegularPages }}{{ if .Params.imdb_rating }}{{ $imdb = true }}{{ end }}{{ end }}
+{{- end }}
+<div class="reviews__credit">
+  <p>{{ i18n "reviewsCredit" }}</p>
+  {{- if $imdb }}
+  <p lang="en">Information courtesy of IMDb (<a href="https://www.imdb.com" target="_blank" rel="noopener">https://www.imdb.com</a>). Used with permission.</p>
+  {{- end }}
+  <p class="reviews__tmdb">
+    <a href="https://www.themoviedb.org/" target="_blank" rel="noopener"><img src="{{ "images/tmdb-logo.svg" | relURL }}" width="28" height="20" alt="TMDB"></a>
+    <span lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</span>
+  </p>
+</div>

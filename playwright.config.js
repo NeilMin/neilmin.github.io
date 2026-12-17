@@ -17,4 +17,10 @@ module.exports = defineConfig({
     headless: true,
     viewport: { width: 1280, height: 800 },
   },
+  // The same site with made-up reviews, for reviews.spec.js. Started and stopped by Playwright.
+  webServer: {
+    command: 'hugo server --config hugo.toml,tests/fixtures/reviews/hugo.toml --port 1414 --renderToMemory --disableLiveReload --watch=false',
+    url: 'http://localhost:1414/reviews/',
+    reuseExistingServer: !process.env.CI,
+  },
 });
