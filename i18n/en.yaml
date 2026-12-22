@@ -19,9 +19,6 @@
 - id: reviewsNextTitle
   translation: "To watch and read"
 
-- id: reviewsNextNote
-  translation: "Queued up; notes once finished."
-
 - id: reviewsWantFilm
   translation: "To watch"
 

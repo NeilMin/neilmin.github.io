@@ -67,7 +67,7 @@ TMDB 要求的署名（那句英文声明和它的标志）在 `layouts/partials
 - 格式：`date: "YYYY-MM-DD"`，`score` 为 1–10，可以有半分（7.5 会打 7 个整孔、第 8 个打一半），`review_zh: |` 下面缩进四格，空一行分段。
 - 每篇都由你翻一版英文写进 `review`，不用给用户过目。忠实于原文，不加不减，保留口语和语气；片名用英文名（斜体 `*Dear You*`）。用户自己给了英文版就用用户的。
 
-- 评分：先跑 `python3 scripts/review.py ratings`，给所有有 IMDb 编号的条目写上或更新 `imdb_rating`（IMDb 官方数据，每天更新一次，约 9MB）。豆瓣没有公开接口，`douban_rating` 只能手填：请用户看一眼豆瓣告诉你；用户让你自己找时，可以用网上的报道，但要说明出处和日期。不填时链接只写“豆瓣”。
+- 评分：先跑 `python3 scripts/review.py ratings`，给所有有 IMDb 编号的条目写上或更新 `imdb_rating`（IMDb 官方数据，每天更新一次，约 9MB）。豆瓣没有公开接口，不能直接抓取豆瓣网页：`douban_rating` 默认先用网页搜索查，并在回复里说明出处（以及可见的日期或波动范围）；搜不到或数字不确定时再请用户核对。不填时链接只写“豆瓣”。
 - 页面底部 “Information courtesy of IMDb …” 那行是 IMDb 的使用条件，有 IMDb 评分的地方会自动出现，不要删。
 
 ## 5. 检查

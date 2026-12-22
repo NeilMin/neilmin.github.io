@@ -19,9 +19,6 @@
 - id: reviewsNextTitle
   translation: "想看想读的"
 
-- id: reviewsNextNote
-  translation: "排着队，看完就来补票。"
-
 - id: reviewsWantFilm
   translation: "想看"
 

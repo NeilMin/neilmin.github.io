@@ -211,10 +211,19 @@
   by_zh: 皮埃尔·科芬
   year: 2026
   douban: 36962219
+  douban_rating: 6.5
   imdb: tt32890033
   imdb_rating: 6.3
-  date: "2026-12-17"
-  status: done
+  date: "2026-12-16"
+  score: 6.0
+  review_zh: |
+    电影整体还是延续了小黄人系列轻松快乐的氛围。动画一如既往的高水准，尤其是机器人多特的女朋友黛比，阳光透过她帽子洒下来的光晕，做的是真的好。
+
+    但是故事实在是太无聊了，编剧感觉也是没活了，像是领了任务，要给小黄人下一部写个剧本，回家写了俩小时就交差了。剧情还是老套的：追逐梦想、拯救世界，只不过套在了小黄人的皮上。总的来说，瑜不掩瑕，动画工程能力再好，也掩盖不了剧本羸弱的事实。
+  review: |
+    Overall, the movie still carries on the lighthearted, cheerful vibe of the *Minions* series. The animation is as high-quality as ever, especially the glow of sunlight streaming through the hat of Debbie, the robot Dort's girlfriend. That was done really well.
+
+    But the story is just way too boring. It feels like the writers were out of ideas, like they got handed an assignment to write a script for the next *Minions* movie, went home, spent two hours on it, and turned it in. The plot is still clichéd: chasing dreams, saving the world, just wrapped in a Minions skin. Overall, the strengths don't hide the flaws: no matter how good the animation engineering is, it can't mask the fact that the script is weak.
 
 - id: the-matrix
   kind: film
