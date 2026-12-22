@@ -127,7 +127,7 @@
   grid.addEventListener('click', function (event) {
     // The address bar already shows the page this link leads to. Put the wall's own
     // address back first, so the browser's Back button returns to this ticket.
-    var link = event.target.closest('[data-review-page]');
+    var link = event.target.closest('[data-review-page], [data-review-comments-link]');
     if (link && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
       setUrl(wallUrl + '#' + link.closest('[data-review]').id);
       return;

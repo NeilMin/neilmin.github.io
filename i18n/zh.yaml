@@ -78,3 +78,18 @@
 
 - id: reviewsPending
   translation: "待评"
+
+- id: reviewsCommentsWallTitle
+  translation: "聊几句"
+
+- id: reviewsCommentsWallNote
+  translation: "推荐电影、书，或者随便聊聊。"
+
+- id: reviewsCommentsItemTitle
+  translation: "评论"
+
+- id: reviewsCommentLink
+  translation: "评论"
+
+- id: reviewsCommentLabel
+  translation: "去《{{ .title }}》页面评论"

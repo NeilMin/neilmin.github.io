@@ -2779,6 +2779,14 @@ html[data-theme="dark"] .reviews {
     column-gap: 1.5rem;
 }
 
+.review__foot-right {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 1.1rem;
+    margin-left: auto;
+}
+
 /* Quiet on purpose: the ink of the paper, small, underlined only on hover */
 .review__links {
     display: flex;
@@ -2787,10 +2795,12 @@ html[data-theme="dark"] .reviews {
     font-size: 13px;
 }
 
-.review__links a {
+.review__links a,
+.review__comment-link {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
+    font-size: 13px;
     color: color-mix(in srgb, currentColor 78%, transparent);
 }
 
@@ -2802,7 +2812,9 @@ html[data-theme="dark"] .reviews {
 }
 
 .review__links a:hover,
-.review__links a:focus-visible {
+.review__links a:focus-visible,
+.review__comment-link:hover,
+.review__comment-link:focus-visible {
     color: inherit;
     text-decoration: underline;
     text-underline-offset: 4px;
@@ -2993,6 +3005,29 @@ html[data-theme="dark"] .reviews {
         width: var(--ticket);
         grid-template-columns: var(--cover) var(--stub-width);
     }
+}
+
+/* ---- Reviews comments (Giscus) ---- */
+.reviews-comments {
+    margin-top: 3.5rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--border);
+    scroll-margin-top: 5rem;
+}
+
+.reviews-comments .reviews__section-head {
+    align-items: baseline;
+    justify-content: flex-start;
+    margin-top: 0;
+    margin-bottom: 1.5rem;
+}
+
+.giscus-mount {
+    margin-top: 1.5rem;
+}
+
+.reviews-comments .giscus-mount {
+    margin-top: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {

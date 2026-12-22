@@ -9,6 +9,12 @@
   </div>
   {{- partial "review_credit.html" . }}
 </div>
+<section class="reviews-comments" id="comments" aria-labelledby="reviews-comments-title">
+  <div class="reviews__section-head">
+    <h2 class="reviews__section-title" id="reviews-comments-title">{{ i18n "reviewsCommentsItemTitle" }}</h2>
+  </div>
+  {{- partial "comments.html" (dict "page" . "mapping" "specific" "term" (printf "review-%s" .Params.id) "strict" "1") }}
+</section>
 {{- $scoreScript := resources.Get "js/reviews-score-motion.js" | resources.Minify | fingerprint }}
 <script defer src="{{ $scoreScript.RelPermalink }}" integrity="{{ $scoreScript.Data.Integrity }}"></script>
 {{- end }}

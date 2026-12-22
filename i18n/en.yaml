@@ -78,3 +78,18 @@
 
 - id: reviewsPending
   translation: "Unrated"
+
+- id: reviewsCommentsWallTitle
+  translation: "Leave a note"
+
+- id: reviewsCommentsWallNote
+  translation: "Recommend a film or book, or just say hi."
+
+- id: reviewsCommentsItemTitle
+  translation: "Comments"
+
+- id: reviewsCommentLink
+  translation: "Comments"
+
+- id: reviewsCommentLabel
+  translation: "Comment on {{ .title }}"

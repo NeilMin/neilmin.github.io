@@ -61,21 +61,28 @@
       {{- $shut := i18n (cond $film "reviewsShutFilm" "reviewsShutBook") }}
       <button type="button" class="review__shut review__shut--fold" data-review-shut aria-label="{{ $shut }}" title="{{ $shut }}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg></button>
       {{- end }}
-      {{- if or .douban .imdb }}
-      {{- /* Each site with its rating, as one link: "IMDb 7.2", "豆瓣 9.3" */}}
-      <p class="review__links">
-        {{- range slice
-              (dict "number" .imdb "site" "IMDb" "rating" .imdb_rating "url" "https://www.imdb.com/title/%s/")
-              (dict "number" .douban "site" (i18n "reviewsDouban") "rating" .douban_rating
-                    "url" (printf "https://%s.douban.com/subject/%%v/" (cond $film "movie" "book"))) }}
-        {{- if .number }}
-        {{- $rating := "" }}
-        {{- with .rating }}{{ $rating = printf "%.1f" (float .) }}{{ end }}
-        {{- $label := cond (ne $rating "") (i18n "reviewsRatedOn" (dict "title" $title "site" .site "rating" $rating)) (i18n "reviewsOn" (dict "title" $title "site" .site)) }}
-        <a href="{{ printf .url .number }}" target="_blank" rel="noopener" aria-label="{{ $label }}"><span>{{ .site }}{{ with $rating }} <b>{{ . }}</b>{{ end }}</span></a>
+      {{- if or .douban .imdb (not $open) }}
+      <div class="review__foot-right">
+        {{- if or .douban .imdb }}
+        {{- /* Each site with its rating, as one link: "IMDb 7.2", "豆瓣 9.3" */}}
+        <p class="review__links">
+          {{- range slice
+                (dict "number" .imdb "site" "IMDb" "rating" .imdb_rating "url" "https://www.imdb.com/title/%s/")
+                (dict "number" .douban "site" (i18n "reviewsDouban") "rating" .douban_rating
+                      "url" (printf "https://%s.douban.com/subject/%%v/" (cond $film "movie" "book"))) }}
+          {{- if .number }}
+          {{- $rating := "" }}
+          {{- with .rating }}{{ $rating = printf "%.1f" (float .) }}{{ end }}
+          {{- $label := cond (ne $rating "") (i18n "reviewsRatedOn" (dict "title" $title "site" .site "rating" $rating)) (i18n "reviewsOn" (dict "title" $title "site" .site)) }}
+          <a href="{{ printf .url .number }}" target="_blank" rel="noopener" aria-label="{{ $label }}"><span>{{ .site }}{{ with $rating }} <b>{{ . }}</b>{{ end }}</span></a>
+          {{- end }}
+          {{- end }}
+        </p>
         {{- end }}
+        {{- if not $open }}
+        <a class="review__comment-link" href="{{ $page.RelPermalink }}#comments" data-review-comments-link aria-label="{{ i18n "reviewsCommentLabel" $labels }}"><span>{{ i18n "reviewsCommentLink" }} →</span></a>
         {{- end }}
-      </p>
+      </div>
       {{- end }}
     </div>
   </div>

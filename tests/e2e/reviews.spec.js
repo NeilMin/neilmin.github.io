@@ -318,6 +318,40 @@ test('TMDB is credited on the wall and on every review page', async ({ page }) =
   }
 });
 
+test('comments share threads across languages, follow site theme, and link from open tickets', async ({ page }) => {
+  for (const { lang, url } of PAGES) {
+    await page.goto(url);
+    const mount = page.locator('#comments [data-giscus-mount]');
+    await expect(mount).toHaveAttribute('data-mapping', 'specific');
+    await expect(mount).toHaveAttribute('data-term', 'reviews');
+    await expect(mount).toHaveAttribute('data-strict', '1');
+    await expect(mount).toHaveAttribute('data-lang', lang === 'zh' ? 'zh-CN' : 'en');
+    const script = mount.locator('script[src="https://giscus.app/client.js"]');
+    await expect(script).toHaveAttribute('data-theme', 'transparent_dark');
+
+    const ticket = page.locator('[data-review][data-kind="film"]').first();
+    const id = await ticket.getAttribute('id');
+    await ticket.locator('[data-review-toggle]').click();
+    const commentLink = ticket.locator('[data-review-comments-link]');
+    await expect(commentLink).toHaveAttribute('href', `${url}${id}/#comments`);
+    await commentLink.click();
+    await expect(page).toHaveURL(new RegExp(`${url}${id}/#comments$`));
+
+    const itemMount = page.locator('#comments [data-giscus-mount]');
+    await expect(itemMount).toHaveAttribute('data-mapping', 'specific');
+    await expect(itemMount).toHaveAttribute('data-term', `review-${id}`);
+    await expect(itemMount).toHaveAttribute('data-strict', '1');
+
+    await page.goBack();
+    await expect(page).toHaveURL(new RegExp(`${url}#${id}$`));
+  }
+
+  await page.evaluate(() => localStorage.setItem('pref-theme', 'light'));
+  await page.goto('/zh/reviews/');
+  await expect(page.locator('#comments [data-giscus-mount] script[src="https://giscus.app/client.js"]'))
+    .toHaveAttribute('data-theme', 'light');
+});
+
 test.describe('the real list', () => {
   test.use({ baseURL: 'http://localhost:1313' });
   for (const { lang, url } of PAGES) {
