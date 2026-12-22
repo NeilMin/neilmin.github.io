@@ -117,6 +117,8 @@ Loads deferred on every EN and ZH page. Checks `localStorage['lang-nudge-seen']`
 | `post-entries-animation.js` | Posts list + homepage (deferred) | `post-entry--awaiting` → `post-entry--revealed` with stagger |
 | `projects-showcase-filters.js` | Projects page (deferred) | Entrance stagger + tag filter via URL `?tag=` param |
 | `reviews-wall.js` | Reviews page (deferred) | Opens/closes tickets in place, address bar shows the open review's page, film/book filter |
+| `reviews-score-motion.js` | Reviews page + each review's page (deferred) | Score rolls in like an odometer and its holes punch in one by one, once per card; skipped with reduced motion |
+| `giscus-comments.js` | Wherever `comments.html` renders: posts, reviews page, each review's page (deferred) | Loads Giscus and keeps its theme in step with the site's light/dark toggle |
 | `about-entrance-animation.js` | About page (inline via shortcode) | `.about-section--awaiting` → `--revealed` with stagger |
 | `toc-scrollspy.js` | Single post w/ TOC (deferred) | Adds `is-active` to the TOC link whose heading is nearest top |
 | `fastsearch.js` | Search page | Fuse.js search over `index.json`; keyboard nav (↑↓→ Esc) |
@@ -124,7 +126,7 @@ Loads deferred on every EN and ZH page. Checks `localStorage['lang-nudge-seen']`
 
 ## Shortcodes
 
-All live in `layouts/shortcodes/`. Used in `content/resume.md` and `content/resume.zh.md`:
+All live in `layouts/shortcodes/`. Most are for `content/resume.md` and `content/resume.zh.md`; `site-card` and `inline-svg` are for posts:
 
 | Shortcode | Purpose |
 |-----------|---------|
@@ -136,6 +138,7 @@ All live in `layouts/shortcodes/`. Used in `content/resume.md` and `content/resu
 | `motto` | Renders the personal motto line (`.about-motto`); used on both About pages. Footer motto comes from `hugo.toml` `[params.footer.text]`, not this shortcode |
 | `about_entrance_js` | Injects `about-entrance-animation.js` inline |
 | `site-card` | Clickable image+description card used in the "favorite personal websites" post |
+| `inline-svg` | Writes an SVG from the post's own folder into the page (`src="img/x.svg"`); used in the "squeeze GitHub Actions dry" post |
 
 ## Data Schema: `data/projects.yml`
 
@@ -205,8 +208,8 @@ Only renders on homepage and search page (`extend_footer.html` guards with `if o
 
 **Rules that must not be broken:**
 1. CSS drift animation starts from page load — never suppress with `animation: none` on `.blob`
-2. WAAPI entrance animates only `transform` on `.blob-shell` (translate from viewport center + scale from 0.12 to 1)
-3. After entrance `anim.finished`, cancel WAAPI and clear transform — CSS drift takes over seamlessly
+2. WAAPI entrance runs only on `.blob-shell`, never `.blob`: `transform` (translate from viewport center + scale from 0.12 to 1) plus a quick `opacity` fade-in at the very start
+3. After entrance `anim.finished`, cancel WAAPI, clear transform and set `opacity` to 1 (the CSS default on `.blob-shell` is 0) — CSS drift takes over seamlessly
 4. Mouse rAF loop writes `translate3d` to `.blob-shell.style.transform` after entrance is done (`entranceDone[i]` flag)
 5. `blob-layout-geometry.js` (`BlobLayoutGeometry.resolveBlobLayout`) computes positions from the `.profile_inner` rect on the homepage, with fallback to viewport center; the search page always uses the viewport center
 6. If drift freezes or jumps, check for anything suppressing `.blob`'s CSS animation

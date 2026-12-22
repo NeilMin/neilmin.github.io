@@ -1,6 +1,6 @@
 # AGENTS.md — 博客站项目上下文
 
-> 每次新会话自动加载。保持 200 行以内，长内容拆到 sections。
+> 给 AI agent 的项目说明（Claude Code 读的是 `CLAUDE.md`）。保持 200 行以内，长内容拆到 sections。
 
 ## 一句话
 
@@ -69,7 +69,7 @@ static/                   # 直接拷贝的静态文件（CNAME、images/ 等）
 首页三个背景光球的动画机制，踩过六轮坑才稳定。关键规则：
 
 1. **CSS drift 动画从页面加载起就运行，不要压制它**（别用 `animation: none`）
-2. 入场动画用 WAAPI 在 `.blob-shell` 上操作 `transform` — 只做中心→目标位置位移 + scale
+2. 入场动画用 WAAPI，只动 `.blob-shell`，不碰 `.blob`：`transform`（中心→目标位置位移 + scale）加开头一瞬的 `opacity` 淡入
 3. 入场结束只取消 WAAPI，不碰 drift。两个动画叠加运行，零切换缝
 4. 鼠标交互通过 rAF render loop 写 `.blob-shell` 的 transform
 5. 如果 drift 出现跳变或僵住，检查是否有人不小心压制了 CSS animation
@@ -127,12 +127,6 @@ static/                   # 直接拷贝的静态文件（CNAME、images/ 等）
 - `AGENTS.md` — ✅ commit（项目文档，给 AI agent 读的）
 - `AGENTS.local.md` — ❌ gitignore（本机私有偏好）
 - 别推送 `public/` 到 git
-
-## 已知待修问题
-
-- Archive link 和 prev/next 导航偶发消失（条件判断代码正确但未渲染，可能是 Hugo 缓存问题）
-- 中文版 About 页面格式偶发异常
-- Git history 14+ commit 需 squash
 
 ## 不要做的事
 
