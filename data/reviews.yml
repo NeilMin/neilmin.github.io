@@ -92,30 +92,6 @@
   imdb_rating: 8.4
   status: next
 
-- id: minions-and-monsters
-  kind: film
-  title: "Minions & Monsters"
-  title_zh: 小黄人与大怪兽
-  by: Pierre Coffin
-  by_zh: 皮埃尔·科芬
-  year: 2026
-  douban: 36962219
-  imdb: tt32890033
-  imdb_rating: 6.3
-  status: next
-
-- id: paprika
-  kind: film
-  title: Paprika
-  title_zh: 红辣椒
-  by: Satoshi Kon
-  by_zh: 今敏
-  year: 2006
-  douban: 1865703
-  imdb: tt0851578
-  imdb_rating: 7.7
-  status: next
-
 - id: pulp-fiction
   kind: film
   title: Pulp Fiction
@@ -175,6 +151,45 @@
   imdb_rating: 8.2
   status: next
 
+- id: the-matrix-reloaded
+  kind: film
+  title: The Matrix Reloaded
+  title_zh: 黑客帝国2：重装上阵
+  by: "Lana & Lilly Wachowski"
+  by_zh: 沃卓斯基姐妹
+  year: 2003
+  douban: 1304141
+  imdb: tt0234215
+  imdb_rating: 7.2
+  status: next
+
+- id: the-matrix-revolutions
+  kind: film
+  title: The Matrix Revolutions
+  title_zh: 黑客帝国3：矩阵革命
+  by: "Lana & Lilly Wachowski"
+  by_zh: 沃卓斯基姐妹
+  year: 2003
+  douban: 1302467
+  imdb: tt0242653
+  imdb_rating: 6.8
+  status: next
+
+# ---------- 看完了，还没写 ----------
+
+- id: paprika
+  kind: film
+  title: Paprika
+  title_zh: 红辣椒
+  by: Satoshi Kon
+  by_zh: 今敏
+  year: 2006
+  douban: 1865703
+  imdb: tt0851578
+  imdb_rating: 7.7
+  date: "2026-12-19"
+  status: done
+
 - id: perfect-blue
   kind: film
   title: Perfect Blue
@@ -185,9 +200,21 @@
   douban: 1395091
   imdb: tt0156887
   imdb_rating: 8.0
-  status: next
+  date: "2026-12-18"
+  status: done
 
-# ---------- 看完了，还没写 ----------
+- id: minions-and-monsters
+  kind: film
+  title: "Minions & Monsters"
+  title_zh: 小黄人与大怪兽
+  by: Pierre Coffin
+  by_zh: 皮埃尔·科芬
+  year: 2026
+  douban: 36962219
+  imdb: tt32890033
+  imdb_rating: 6.3
+  date: "2026-12-17"
+  status: done
 
 - id: the-matrix
   kind: film
@@ -288,17 +315,21 @@
   douban: 37116446
   douban_rating: 9.3
   imdb: tt41791573
-  imdb_rating: 8.1
+  imdb_rating: 8.0
   date: "2026-12-15"
   score: 7.5
   review_zh: |
     我看的是普通话配音版本的《给阿嬷的情书》，听说潮汕话的会更好，这个版本会缺少一些味道。
 
-    电影里面很多地方都能看出来是一个新手导演拍出来的片儿，有很多镜头和情节转换的地方拍得很稚嫩。总体我感觉这个片儿有点儿过誉了。我完全没有 get 到为什么要代替男主回家写信来欺骗另一个女主，完全没有 get 到。
+    电影整体来说还是可以的，感情很真挚，对下南洋那段历史时期的描写也很真实。演员们虽然很年轻，但也都演得不错。电影里面很多地方都能看出来是一个新手导演拍出来的片儿，有很多镜头和情节转换的地方拍得很稚嫩。
+
+    看之前我听说网上对它的评价很高，但看完之后，感觉这个片儿有点儿过誉了，还是觉得蛮失望的。对我来说最主要的问题是，我完全没有 get 到两个女主之间为什么会产生这么深厚的情感联结。不知道是我的理解问题，还是导演刻画得不够好：仅仅是代替男主写了一段时间的信，两个人有了信件上的交流，就有了这么深厚的情感联结？况且这些信全程都是代替男主、以男主的身份写的。你说谢南枝对男主有很深厚的感情，我还能理解，他们在泰国抱团取暖、惺惺相惜。但我没能理解她之后怎么还能坚持那么多年，继续给叶淑柔写信，毕竟对面因为误会已经不给她回信了，我只能理解为爱屋及乌吧。
   review: |
     I watched the Mandarin dub of *Dear You*. I've heard the Teochew version is better; this one loses some of the flavor.
 
-    In many places you can tell it was made by a first-time director: a lot of the shots and scene transitions feel quite green. Overall I think it's a bit overrated. I didn't get at all why someone would write letters home in the male lead's place to deceive the other female lead. Didn't get it at all.
+    Overall, the movie is pretty good: the emotion feels genuine, and its portrayal of the Nanyang migration era feels authentic. The cast is young, though they all do a good job. In many places you can tell it was made by a first-time director: a lot of the shots and scene transitions feel quite green.
+
+    Before watching it, I'd heard it had high praise online, but after finishing it, I felt it was a bit overrated and still felt pretty disappointed. My main issue is that I didn't get at all how the two female leads developed such a deep emotional bond. I don't know if it's just me or if the director didn't flesh it out well enough: just writing letters in the male lead's place for a while and exchanging correspondence, and they end up with such a deep emotional bond? Especially since those letters were all written in his place, under his identity. If we're talking about Xie Nanzhi having deep feelings for the male lead, I can understand that, leaning on each other and empathizing in Thailand. What I couldn't understand is how she kept writing to Ye Shurou for so many years afterward, when the other side had already stopped writing back over a misunderstanding. I can only put it down to her love for him extending to the other side.
 
 - id: furious-7
   kind: film

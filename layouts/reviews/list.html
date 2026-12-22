@@ -101,5 +101,7 @@
 
 {{- $script := resources.Get "js/reviews-wall.js" | resources.Minify | fingerprint }}
 <script defer src="{{ $script.RelPermalink }}" integrity="{{ $script.Data.Integrity }}"></script>
+{{- $scoreScript := resources.Get "js/reviews-score-motion.js" | resources.Minify | fingerprint }}
+<script defer src="{{ $scoreScript.RelPermalink }}" integrity="{{ $scoreScript.Data.Integrity }}"></script>
 
 {{- end }}
