@@ -60,10 +60,10 @@ tests/fixtures/reviews/            # made-up reviews for reviews.spec.js; Playwr
 ## Architecture: How the Pages Work
 
 ### Homepage (`list.html` with profileMode)
-When `profileMode.enabled = true` and `.IsHome`, `list.html` renders the profile block, then a hardcoded "Recent Posts" section (last 3 posts from `mainSections`). The regular post list loop is skipped. Recent post entries intentionally have **no** `post-entry--awaiting` class — there's no JS to reveal them on the homepage.
+When `profileMode.enabled = true` and `.IsHome`, `list.html` renders the profile block, then a hardcoded "Recent Posts" section (last 3 posts from `mainSections`). The regular post list loop is skipped. Recent post entries carry `post-entry--awaiting` and the homepage loads `post-entries-animation.js`, but the hidden state is scoped to `.posts-grid`, so they show immediately.
 
 ### Blog list (`/posts/`, `list.html`)
-Wraps `.post-entry` articles in `.posts-grid`. Every `post-entry` in the posts section gets `post-entry--awaiting` (opacity 0). `post-entries-animation.js` reveals them via IntersectionObserver with stagger. **Critical:** `post-entry--awaiting` is ONLY added when `.Section == "posts"`; adding it globally would permanently hide entries on other pages.
+Wraps `.post-entry` articles in `.posts-grid`. Every `post-entry` in the posts section gets `post-entry--awaiting` (opacity 0). `post-entries-animation.js` reveals them via IntersectionObserver with stagger. In the list loop, `post-entry--awaiting` is added only when `.Section == "posts"`. Keep its hidden state scoped to `.posts-grid`: the script that reveals entries loads only on `/posts/` and the homepage, so an unscoped rule would leave entries on other pages invisible.
 
 ### Projects page (`layouts/projects/list.html`)
 Data-driven: reads `data/projects.yml` sorted by `weight`. Builds tag filter pills from all unique `tech_stack` values. Each card gets `project-card--awaiting`; `projects-showcase-filters.js` handles both entrance animation and tag filtering (via `?tag=slug` URL param). Tag icons come from `data/tech_icons.yml` keyed by urlized tag slug.
@@ -104,8 +104,8 @@ Loads deferred on every EN and ZH page. Checks `localStorage['lang-nudge-seen']`
 | `layouts/partials/header.html` | Language switcher links to current page's translation (not the other language homepage) |
 | `layouts/partials/index_profile.html` | Homepage profile block override: inserts the motto line (`.profile-motto`) under the subtitle |
 | `layouts/partials/comments.html` | Giscus with `data-lang` set by `.Lang` |
-| `layouts/reviews/list.html` | Reviews, top to bottom: wall of written reviews, smaller grid of finished-but-unwritten tickets, "in progress" list (all from `hugo.Data.reviews`), TMDB credit |
-| `layouts/reviews/single.html` | One review on its own page, same ticket already open |
+| `layouts/reviews/list.html` | Reviews, top to bottom: wall of written reviews, smaller grid of finished-but-unwritten tickets, "in progress" list (all from `hugo.Data.reviews`), TMDB credit, Giscus comments |
+| `layouts/reviews/single.html` | One review on its own page, same ticket already open, then TMDB credit and that review's own Giscus thread |
 | `layouts/projects/list.html` | Projects: reads `hugo.Data.projects`, tag filter pills, two-column cards |
 
 ## Custom JS Reference
@@ -114,7 +114,7 @@ Loads deferred on every EN and ZH page. Checks `localStorage['lang-nudge-seen']`
 |------|-------------|-------------|
 | `site-preferences.js` | Every page (sync) | Language detect → redirect + localStorage binding |
 | `blob-layout-geometry.js` | Home + search (deferred) | Pure math: computes blob positions from anchor rect |
-| `post-entries-animation.js` | Posts list (deferred) | `post-entry--awaiting` → `post-entry--revealed` with stagger |
+| `post-entries-animation.js` | Posts list + homepage (deferred) | `post-entry--awaiting` → `post-entry--revealed` with stagger |
 | `projects-showcase-filters.js` | Projects page (deferred) | Entrance stagger + tag filter via URL `?tag=` param |
 | `reviews-wall.js` | Reviews page (deferred) | Opens/closes tickets in place, address bar shows the open review's page, film/book filter |
 | `about-entrance-animation.js` | About page (inline via shortcode) | `.about-section--awaiting` → `--revealed` with stagger |
@@ -182,7 +182,7 @@ color: "#rrggbb"          # optional stub colour, otherwise taken from the poste
 
 Design tokens (CSS variables) are defined in `:root` (light) and `:root[data-theme="dark"]` (dark):
 - `--theme`, `--entry`, `--primary`, `--secondary`, `--tertiary`, `--content` — backgrounds and text
-- `--accent` — muted mauve (`rgb(112,82,104)` light) / dusty rose (`rgb(168,138,160)` dark)
+- `--accent` — terracotta (`rgb(180, 80, 32)` light) / warm orange (`rgb(212, 128, 74)` dark)
 - `--border`, `--radius` — borders and rounding
 - `--blob-opacity`, `--blob-blur` — tunable blob parameters
 
@@ -208,7 +208,7 @@ Only renders on homepage and search page (`extend_footer.html` guards with `if o
 2. WAAPI entrance animates only `transform` on `.blob-shell` (translate from viewport center + scale from 0.12 to 1)
 3. After entrance `anim.finished`, cancel WAAPI and clear transform — CSS drift takes over seamlessly
 4. Mouse rAF loop writes `translate3d` to `.blob-shell.style.transform` after entrance is done (`entranceDone[i]` flag)
-5. `blob-layout-geometry.js` (`BlobLayoutGeometry.resolveBlobLayout`) computes positions from the anchor element rect (`.profile_inner` on homepage, `#searchbox` on search), with fallback to viewport center
+5. `blob-layout-geometry.js` (`BlobLayoutGeometry.resolveBlobLayout`) computes positions from the `.profile_inner` rect on the homepage, with fallback to viewport center; the search page always uses the viewport center
 6. If drift freezes or jumps, check for anything suppressing `.blob`'s CSS animation
 
 ## Bilingual Rules

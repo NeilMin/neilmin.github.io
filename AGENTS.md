@@ -18,7 +18,7 @@ hugo --gc --minify --destination /tmp/blog-preview  # 预览构建，不污染 r
 
 ```
 hugo.toml                 # 主配置（菜单、双语、GA4、PaperMod 参数）
-content/posts/            # 博客文章（EN: xxx.md, ZH: xxx.zh.md）
+content/posts/            # 博客文章，每篇一个文件夹（EN: xxx/index.md, ZH: xxx/index.zh.md）
 content/resume.md         # About 页面 EN
 content/resume.zh.md      # About 页面 ZH
 content/search.md         # 搜索 EN
@@ -28,7 +28,7 @@ assets/css/extended/custom.css  # 所有自定义样式 — 这是唯一入口
 assets/js/                # 自定义 JS
 i18n/en.yaml i18n/zh.yaml # 自定义翻译 key
 data/tech_icons.yml       # 技术栈 emoji 映射
-static/                   # 直接拷贝的静态文件（CNAME、img/ 等）
+static/                   # 直接拷贝的静态文件（CNAME、images/ 等）
 .github/workflows/gh-pages.yml  # GitHub Pages 部署
 ```
 
@@ -37,11 +37,11 @@ static/                   # 直接拷贝的静态文件（CNAME、img/ 等）
 | 文件 | 干什么的 |
 |------|---------|
 | `layouts/_default/baseof.html` | 覆盖主题 base 模板，移除缓存 footer 渲染以便 per-page 逻辑 |
-| `layouts/_default/list.html` | 博客列表（卡片视图），含去重后的 breadcrumbs + 入场动画 JS |
+| `layouts/_default/list.html` | 博客列表（卡片视图），含 breadcrumbs + 入场动画 JS |
 | `layouts/_default/single.html` | 文章详情，含条件 archive link + 项目回链区块 |
 | `layouts/_default/archives.html` | Archive 时间线页（从 PaperMod 复制来的，加了 breadcrumbs） |
 | `layouts/partials/extend_footer.html` | 首页/search 背景 blob HTML + 入场 WAAPI + 鼠标交互 rAF loop |
-| `layouts/partials/extend_head.html` | 加载 blob-layout-geometry.js |
+| `layouts/partials/extend_head.html` | 加载 site-preferences.js（所有页面）、blob-layout-geometry.js（首页/search）、lang-nudge.js（中英文页面） |
 | `layouts/partials/header.html` | 语言切换器，优先用当前页翻译而非跳首页 |
 | `layouts/partials/comments.html` | Giscus 评论，按页面语言选 locale |
 | `layouts/projects/list.html` | 项目展示：tag 过滤 pill + 两栏卡片 + JS 过滤 + 入场动画 |
@@ -87,7 +87,7 @@ static/                   # 直接拷贝的静态文件（CNAME、img/ 等）
 - **导航栏**: Blog | Projects | Reviews | About | Search
 - **书影（Reviews）**: 数据在 `data/reviews.yml`，添加和更新的步骤见 `.claude/skills/add-review/SKILL.md`
 - **Archive** 和 **Tags** 不在导航栏，但 Archive 页面保留（链接在 blog breadcrumb 行）
-- Tag 概览页（`/tags/`）已删除——四篇文章零交叉覆盖，但单个 tag 页面（`/tags/hugo/`）保留给 SEO
+- Tag 概览页（`/tags/`）已删除，单个 tag 页面（`/tags/hugo/`）保留给 SEO
 - Blog: 卡片视图
 - Archive: 时间线列表
 
@@ -97,14 +97,13 @@ static/                   # 直接拷贝的静态文件（CNAME、img/ 等）
 - **阅读时间**: EN 用主题默认 `X min`，ZH 用 `X 分钟`
 - **浏览量**: Vercount（`vercount.one/js`），仅文章页，DOM ID 用 `busuanzi_*` 兼容
 - **评论**: Giscus，EN 用 `en`，ZH 用 `zh-CN`
-- **面包屑**: 已去重（list.html 原来有两处调用）
 - **暗色模式**: via `html[data-theme="dark"]` 选择器
 - **搜索**: 依赖 Hugo JSON home output 开启
 
 ## 新增文章流程
 
-1. 英文 `content/posts/xxx.md`
-2. 中文 `content/posts/xxx.zh.md`
+1. 英文 `content/posts/xxx/index.md`
+2. 中文 `content/posts/xxx/index.zh.md`
 3. 检查 frontmatter metadata 对齐（title、date、tags、draft）
 4. 确保不是 draft 状态再 push
 
@@ -117,7 +116,7 @@ static/                   # 直接拷贝的静态文件（CNAME、img/ 等）
 ## Hugo 已知坑
 
 1. 别用 `--contentDir` 参数构建 — shortcode 改动会不生效
-2. PaperMod v0.161.1 有 `.Site.Data` 弃用警告，不影响功能，忽略
+2. 构建时有一条 `.Language.LanguageCode` 弃用警告，来自主题的 `partials/templates/opengraph.html`，不影响功能，忽略
 3. 改 CSS 后确认 public 产物中 hash 变了才算生效
 4. macOS grep 不支持 `-P`，用 `egrep` 替换
 5. `tags/_index.md` 和 `zh/tags/_index.md` 已删除 — 别重新创建
