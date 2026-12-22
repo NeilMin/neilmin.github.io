@@ -76,7 +76,7 @@ Single source: `data/reviews.yml`. Entries with both `score` and `review_zh` are
 - **Wall:** `reviews-wall.js` keeps **one ticket open at a time** and animates every layout change (FLIP). Each ticket is a link to its page; a plain click opens it in place and puts that page's address in the address bar. The title on the opened paper links to the page itself. The open ticket is moved to the start of its row with CSS `order`, never by moving DOM nodes (that would drop keyboard focus).
 - **Width:** title and wall stay in the same 720px column as every other page. Ticket measurements all derive from `--ticket`.
 - **TMDB:** posters come from the TMDB API (`TMDB_TOKEN` in the git-ignored `.env`). Its terms require the notice and logo in `partials/review_credit.html`, at the bottom of the wall and of every review page: keep them.
-- **Ratings:** each IMDb / Douban link on an opened review carries that site's rating. IMDb's come from its non-commercial dataset (`python3 scripts/review.py ratings`); its terms require the "Information courtesy of IMDb" line, which `review_credit.html` shows wherever an IMDb rating is: keep it. Douban's are typed in by hand; never scrape Douban.
+- **Ratings:** each IMDb / Douban link on an opened review carries that site's rating. IMDb's come from its non-commercial dataset (`python3 scripts/review.py ratings`); its terms require the "Information courtesy of IMDb" line, which `review_credit.html` shows wherever an IMDb rating is: keep it. Douban's are read off the entry's own page, opened in the browser (`/subject/<number>/`; no sign-in needed). `curl` and scripts only get a browser check there, so don't add Douban to `review.py`.
 - **Covers:** `partials/review_cover_file.html` looks for `<id>.<lang>.jpg`, then the shared `<id>.jpg`, then the other language. Stub colours come from that cover via `partials/review_colors.html`, which only picks colours that keep text at 4.5:1 or better.
 
 ### Post detail (`single.html`)
@@ -166,7 +166,7 @@ by / by_zh: string        # director or author
 year: int
 status: next | done       # only while unwritten: next = to watch/read (also halfway), done = finished, review to come
 douban: int               # optional, the number after /subject/ in the Douban address
-douban_rating: number     # optional, typed by hand (Douban has no public interface); shown as "豆瓣 9.3"
+douban_rating: number     # optional, read off the Douban page in the browser; shown as "豆瓣 9.3"
 imdb: string              # optional, films only, "tt..."
 imdb_rating: number       # written by `scripts/review.py ratings` from IMDb's daily dataset; shown as "IMDb 8.1"
 date: "YYYY-MM-DD"        # the rest is added once the review is written
@@ -261,7 +261,7 @@ Hard-won lessons: use RealVisXL (default), not flux-schnell (its fp8 build crash
 Follow `.claude/skills/add-review/SKILL.md` (`/add-review`). In short:
 1. `python3 scripts/review.py find "<title>"`, then `film` or `book` adds the entry to `data/reviews.yml` and downloads a cover per language (`<id>.en.jpg`, `<id>.zh.jpg`; one shared file only when no second version exists). Look at every cover
 2. `status: next | done` until it is written. Then replace `status` with `date`, `score` and `review_zh`: it moves to the wall and gets its own page by itself
-3. Never invent scores or reviews: they are the author's own words. Never scrape TMDB's web pages or Douban: they refuse automated access
+3. Never invent scores or reviews: they are the author's own words. Never scrape TMDB's web pages: they refuse automated access. For a Douban rating, open the entry's page in the browser
 
 **New i18n string:**
 1. Add key to `i18n/en.yaml`

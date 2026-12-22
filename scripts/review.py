@@ -19,11 +19,11 @@ The key is free: https://www.themoviedb.org/settings/api, "API Read Access Token
 it in a file called .env in the repo root (never committed): TMDB_TOKEN=...
 
 IMDb ratings come from IMDb's non-commercial dataset (personal, non-commercial use;
-the pages credit IMDb as it asks). Douban has no public interface: its rating is typed in
-by hand as douban_rating.
+the pages credit IMDb as it asks). Douban has no public interface: its rating is
+read off its page in the browser and filled in as douban_rating.
 
-Only official interfaces are used. TMDB's web pages and Douban refuse automated access;
-do not add them here.
+Only official interfaces are used. TMDB's web pages refuse automated access, and
+Douban answers scripts with a browser check; do not add them here.
 """
 
 import argparse

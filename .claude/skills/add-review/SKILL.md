@@ -56,7 +56,7 @@ python3 scripts/review.py book --id the-razors-edge --status next --title "The R
 来源：TMDB 官方接口，密钥在根目录的 `.env`（`TMDB_TOKEN=…`，不提交，不要读出来或贴进对话）。没有密钥时退回维基百科的小图。
 要换密钥，让用户复制新的 token 后运行：
 `cd ~/Projects/my-blog-site && t=$(pbpaste | tr -d '[:space:]') && [[ $t == eyJ*.*.* ]] && { grep -v '^TMDB_TOKEN=' .env 2>/dev/null; echo "TMDB_TOKEN=$t"; } > .env.tmp && mv .env.tmp .env && chmod 600 .env && echo "已写入 .env（${#t} 个字符）"`
-**不要抓 TMDB 网页和豆瓣**：它们不允许自动访问。
+**不要抓 TMDB 网页**：它不允许自动访问。豆瓣可以用浏览器打开条目页看，见第 4 节的“评分”。
 TMDB 要求的署名（那句英文声明和它的标志）在 `layouts/partials/review_credit.html`，书影页和每篇影评页底部都有，不要删。
 
 ## 4. 写上影评
@@ -67,7 +67,7 @@ TMDB 要求的署名（那句英文声明和它的标志）在 `layouts/partials
 - 格式：`date: "YYYY-MM-DD"`，`score` 为 1–10，可以有半分（7.5 会打 7 个整孔、第 8 个打一半），`review_zh: |` 下面缩进四格，空一行分段。
 - 每篇都由你翻一版英文写进 `review`，不用给用户过目。忠实于原文，不加不减，保留口语和语气；片名用英文名（斜体 `*Dear You*`）。用户自己给了英文版就用用户的。
 
-- 评分：先跑 `python3 scripts/review.py ratings`，给所有有 IMDb 编号的条目写上或更新 `imdb_rating`（IMDb 官方数据，每天更新一次，约 9MB）。豆瓣没有公开接口，不能直接抓取豆瓣网页：`douban_rating` 默认先用网页搜索查，并在回复里说明出处（以及可见的日期或波动范围）；搜不到或数字不确定时再请用户核对。不填时链接只写“豆瓣”。
+- 评分：先跑 `python3 scripts/review.py ratings`，给所有有 IMDb 编号的条目写上或更新 `imdb_rating`（IMDb 官方数据，每天更新一次，约 9MB）。`douban_rating` 用浏览器直接打开条目页读：电影 `https://movie.douban.com/subject/<编号>/`，书 `https://book.douban.com/subject/<编号>/`，不用登录。不要用 `curl` 或脚本，只会拿到“载入中”的验证页。页面要求登录或输验证码时停下来，请用户处理。不填时链接只写“豆瓣”。
 - 页面底部 “Information courtesy of IMDb …” 那行是 IMDb 的使用条件，有 IMDb 评分的地方会自动出现，不要删。
 
 ## 5. 检查

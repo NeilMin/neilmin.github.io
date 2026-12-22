@@ -15,7 +15,7 @@
 # douban     豆瓣条目编号，就是网址里 /subject/ 后面那串数字
 # imdb       IMDb 编号，tt 开头，只有电影有；两个都可以不填
 # imdb_rating    IMDb 评分，不用手填：python3 scripts/review.py ratings 从 IMDb 官方数据写入和更新
-# douban_rating  豆瓣评分，豆瓣没有公开接口，只能手填；不填链接就只写“豆瓣”
+# douban_rating  豆瓣评分，用浏览器打开豆瓣条目页，照着填；不填链接就只写“豆瓣”
 # review_zh  评语，空一行分段
 # review     英文版，由 review_zh 翻译；不写则英文页显示中文原文
 # color      可选，副券底色，例如 "#c2321d"；不填就从海报里自动取色
