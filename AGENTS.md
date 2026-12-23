@@ -226,6 +226,18 @@ Every change must stay in sync across EN and ZH:
 - Shortcode content used in resume pages must handle both `,` and `、` separators (see `about_tags.html`)
 - CSS and JS selectors must not assume a single language
 
+## Design Preferences
+
+The owner's taste for this site. Follow it when adding or changing anything visible.
+
+- Minimal, but not boring: clean, with some character
+- No walls of text: pages need room to breathe
+- Animation is welcome, but not slow or elaborate, and never overly bouncy. Anything dizzying, flashing or rapidly switching is out
+- Keep: breadcrumbs, previous/next links under posts, long Chinese dates in posts (`2026年12月15日`), the plain `X min` / `X 分钟` reading time, Recent Posts on the homepage
+- Don't bring back: Tags in the navbar, the author's name on posts (one-person blog)
+
+This is a personal blog, not a team project: no need to be overly cautious, but mind SEO and maintainability. Both languages are real content, not machine output; AI may help translate, as long as it reads naturally. Forks are fine.
+
 ## Adding New Content
 
 **New post:**
@@ -297,7 +309,6 @@ Follow `.claude/skills/add-review/SKILL.md` (`/add-review`). In short:
 
 ## Git
 
-- `AGENTS.md` is committed; `AGENTS.local.md` holds the owner's private preferences and is gitignored: never commit it
 - Never commit `public/`
 - Don't commit a change made in only one language
 
