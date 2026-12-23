@@ -48,7 +48,7 @@ So free it had to be.
 
 Searching the web for pictures didn't work. The dish names are mostly invented by the dining halls, so image search results rarely match, copyright is murky, and the quality is inconsistent. Later, I found Cloudflare Workers AI. It offers a free daily tier with hosted image generation models that run in the cloud without needing my laptop on.
 
-We tested three models on Cloudflare: SDXL-Lightning, FLUX.1 schnell, and FLUX.2 klein. Here's how they turned out. On the left are Cloudflare's models; on the right is my local RealVisXL.
+I tested three models on Cloudflare: SDXL-Lightning, FLUX.1 schnell, and FLUX.2 klein. Here's how they turned out. On the left are Cloudflare's models; on the right is my local RealVisXL.
 
 In the next two pairs, the left is SDXL-Lightning:
 
@@ -147,7 +147,7 @@ A few small gotchas worth noting:
 
 Someone might wonder: is this abusing Actions as a free cloud server?
 
-GitHub's Terms of Service clearly state that Actions cannot be used for cryptomining, as a CDN, or as a general-purpose serverless backend, nor for tasks unrelated to the repository. Our use case falls squarely within reasonable boundaries: all generated images are core static assets of this website, committed to this repository, and deployed alongside it as part of the build and publish pipeline.
+GitHub's Terms of Service clearly state that Actions cannot be used for cryptomining, as a CDN, or as a general-purpose serverless backend, nor for tasks unrelated to the repository. This use case falls squarely within reasonable boundaries: all generated images are core static assets of this website, committed to this repository, and deployed alongside it as part of the build and publish pipeline.
 
 ## The cost of spending nothing
 

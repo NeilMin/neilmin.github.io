@@ -47,7 +47,7 @@ disk     L0   [SST] [SST] [SST]      ← newest; key ranges may overlap across f
          ...
 ```
 
-This structure dates back to 1996 and was designed for write-intensive workloads. Besides RocksDB, Bigtable, HBase, Cassandra, and MongoDB's WiredTiger engine are all LSM-tree based.
+This structure dates back to 1996 and was designed for write-intensive workloads. Besides RocksDB, Bigtable, HBase, and Cassandra are all LSM-tree based.
 
 ## Writing: how data gets in
 
