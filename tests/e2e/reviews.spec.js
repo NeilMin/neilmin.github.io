@@ -306,6 +306,67 @@ test('half points: the score shows .5 and half a hole is punched', async ({ page
   await expect(ticket.locator('.review-holes')).toHaveAttribute('aria-label', /4\.5/);
 });
 
+test('scores show one decimal, a full 10 stays 10, and labels keep the plain number', async ({ page }) => {
+  for (const { lang, url } of PAGES) {
+    await page.goto(url);
+    const unit = lang === 'zh' ? '分' : '/10';
+    const shown = (id) => page.locator(`#${id}`).locator('.review__num, .review__stamp');
+    await expect(shown('harbour')).toHaveText('7.0'); // film
+    await expect(shown('granite')).toHaveText('4.5');
+    await expect(shown('velvet')).toHaveText(`6.0${unit}`); // book
+    await expect(shown('orchard')).toHaveText(`10${unit}`);
+    await expect(page.locator('#harbour .review-holes')).toHaveAttribute('aria-label', /(^|\D)7(?![.\d])/);
+  }
+});
+
+test('the score reel stops exactly on the digits that stay, at any size', async ({ page }) => {
+  await page.goto('/zh/reviews/');
+  const ticket = page.locator('[data-review]').filter({ has: page.locator('.is-half') });
+  await ticket.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await expect(ticket.locator('.review-reel')).toHaveCount(2);
+
+  // Hold everything at the moment the last reel stops, before the digits take over
+  await ticket.evaluate((el) => {
+    const running = el.getAnimations({ subtree: true }).filter((a) => a.effect.target !== el);
+    const stops = running.filter((a) => a.effect.target.matches('.review-reel__strip'))
+      .map((a) => a.effect.getComputedTiming().delay + a.effect.getComputedTiming().duration);
+    running.forEach((a) => { a.pause(); a.currentTime = Math.max(...stops); });
+    window.heldAnimations = running;
+  });
+
+  const furthestOff = await ticket.locator('.review__score').evaluate((score) => {
+    const box = (text) => {
+      const range = document.createRange();
+      range.selectNodeContents(text);
+      const { x, y, width, height } = range.getBoundingClientRect();
+      return [x, y, width, height];
+    };
+    let worst = 0;
+    for (let size = 30; size < 75; size += 0.7) {
+      score.style.fontSize = `${size}px`;
+      score.querySelectorAll('.review-reel__cell.is-rolling').forEach((cell) => {
+        const digit = box(cell.firstChild);
+        const row = box(cell.querySelector('.review-reel__strip').lastElementChild.firstChild);
+        digit.forEach((value, i) => { worst = Math.max(worst, Math.abs(value - row[i])); });
+      });
+    }
+    score.style.fontSize = '';
+    return worst;
+  });
+  // Not quite 0: the reel is turned by 0.02deg, see UNSNAP in reviews-score-motion.js
+  expect(furthestOff).toBeLessThan(0.05);
+
+  // Then the reels go and nothing moves
+  const parts = () => ticket.locator('.review__num, .review-reel__cell, .review__score small').evaluateAll((els) =>
+    els.map((el) => { const { x, y, width, height } = el.getBoundingClientRect(); return [x, y, width, height]; }));
+  const lastFrame = await parts();
+  await page.evaluate(() => window.heldAnimations.forEach((a) => a.finish()));
+  await expect(ticket.locator('.review-reel')).toHaveCount(0);
+  await expect(ticket.locator('.is-punching')).toHaveCount(0);
+  await expect(ticket.locator('.review__num')).toHaveText('4.5');
+  expect(await parts()).toEqual(lastFrame);
+});
+
 test('TMDB is credited on the wall and on every review page', async ({ page }) => {
   const notice = 'This product uses the TMDB API but is not endorsed or certified by TMDB.';
   for (const url of ['/reviews/', '/zh/reviews/']) {

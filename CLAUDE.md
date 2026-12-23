@@ -173,7 +173,7 @@ douban_rating: number     # optional, read off the Douban page in the browser; s
 imdb: string              # optional, films only, "tt..."
 imdb_rating: number       # written by `scripts/review.py ratings` from IMDb's daily dataset; shown as "IMDb 8.1"
 date: "YYYY-MM-DD"        # the rest is added once the review is written
-score: number             # 1-10, whole or .5 (7.5 punches 7 holes and half of the 8th)
+score: number             # 1-10, whole or .5 (7.5 punches 7 holes and half of the 8th); shown with one decimal (6.0), a full 10 as 10
 review_zh: |              # Markdown, blank line between paragraphs
 review: |                 # English version, translated from review_zh for every review; without it the EN page shows review_zh
 color: "#rrggbb"          # optional stub colour, otherwise taken from the poster

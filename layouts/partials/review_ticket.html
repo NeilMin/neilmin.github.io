@@ -19,6 +19,10 @@
 {{- $film := eq .kind "film" }}
 {{- $title := .name }}
 {{- $score := .score }}
+{{- /* Always one decimal, since scores go by halves: 6.0 next to 7.5. A full 10 stays 10:
+       10.0 is too wide for the stub. Labels and descriptions keep the plain number. */}}
+{{- $shown := "" }}
+{{- with $score }}{{ $shown = cond (ge (float .) 10.0) "10" (printf "%.1f" (float .)) }}{{ end }}
 {{- $length := strings.RuneCount $title }}
 {{- $size := "m" }}
 {{- if gt $length (cond $isZh 12 22) }}{{ $size = "xs" }}{{ else if gt $length (cond $isZh 6 12) }}{{ $size = "s" }}{{ end }}
@@ -93,7 +97,7 @@
       {{- if $pending }}
       <span class="review__pending">{{ i18n "reviewsPending" }}</span>
       {{- else }}
-      <span class="review__score">{{ .score }}<small>{{ i18n "reviewsUnit" }}</small></span>
+      <span class="review__score"><span class="review__num">{{ $shown }}</span><small>{{ i18n "reviewsUnit" }}</small></span>
       {{- end }}
       {{- else }}
       <span class="review__card-name">{{ i18n "reviewsCard" }}</span>
@@ -120,7 +124,7 @@
       {{- else if $film }}
       <span class="review-holes" role="img" aria-label="{{ i18n "reviewsHoles" $labels }}">{{ range seq 10 }}<i{{ if le . $score }} class="is-punched"{{ else if lt (sub . 1) $score }} class="is-punched is-half"{{ end }}></i>{{ end }}</span>
       {{- else }}
-      <span class="review__stamp">{{ .score }}<small>{{ i18n "reviewsUnit" }}</small></span>
+      <span class="review__stamp">{{ $shown }}<small>{{ i18n "reviewsUnit" }}</small></span>
       {{- end }}
     </div>
   </div>
