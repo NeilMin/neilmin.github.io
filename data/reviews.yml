@@ -246,10 +246,15 @@
   by_zh: 饺子
   year: 2019
   douban: 26794435
+  douban_rating: 8.4
   imdb: tt10627720
   imdb_rating: 7.3
   date: "2026-10-12"
-  status: done
+  score: 7.5
+  review_zh: |
+    动画效果做得不错，但有些台词和情节太尬，为了搞笑而搞笑，看着非常出戏。剧情也没什么特别出彩的地方，有种为了燃而燃的感觉。
+  review: |
+    The animation looks good, but some of the lines and scenes are too cringe, trying too hard to be funny, which really takes you out of it. The plot doesn't have anything particularly standout either; it feels like it's trying to be hype just for the sake of it.
 
 - id: ne-zha-2
   kind: film
@@ -259,10 +264,15 @@
   by_zh: 饺子
   year: 2025
   douban: 34780991
+  douban_rating: 8.4
   imdb: tt34956443
   imdb_rating: 7.9
   date: "2026-10-22"
-  status: done
+  score: 9.0
+  review_zh: |
+    情节比上一部好了不少，反转设定得也没什么问题。最主要的是战斗大场面多了很多，看起来非常爽，值得给高分。期待下一部。
+  review: |
+    The plot is a lot better than the first one, and the twists are set up with no issues either. Most importantly, there are a lot more big battle scenes, making it super satisfying to watch. It deserves a high score. Looking forward to the next one.
 
 - id: my-neighbor-totoro
   kind: film
