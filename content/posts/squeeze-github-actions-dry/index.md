@@ -159,13 +159,13 @@ Second, limited concurrency. The runner count, run time limits, and daily quotas
 
 For a dining menu site, neither limitation is a dealbreaker.
 
-## A month in, over 500 people have used it
+## In under three months, over 1,600 people have used it
 
-A month after launch, the site has had over 500 visitors, with around 50 to 60 daily active users.
+From its launch in mid-September to December 11, when the dining halls were closing for winter break, the site had over 1,600 visitors and more than 9,000 visits, and individual dining hall menus were viewed over 39,000 times.
 
 {{< inline-svg src="img/users-en.svg" >}}
 
-Over the past week, roughly 70% of daily visitors were returning users, showing that it has genuinely become part of their daily routine for checking menus. I'm really glad to see that.
+The busiest stretch was early December, right before break: over 90 people a day on average and nearly 400 in a single week, more than when word first got around in October. Roughly two-thirds of each day's visitors were returning users, showing that it has genuinely become part of their daily routine for checking menus. I'm really glad to see that.
 
 ![stanford-dining.neilmin.com: three halls' dinners side by side](img/our-site.jpg)
 *The final working site: three halls' dinners side by side, each dish equipped with bilingual translations and AI illustrations generated on GitHub Actions.*
